@@ -17,14 +17,14 @@ const cases = [
     name: 'album',
     render: (query: string) => AlbumSearchPage({ query }).toString(),
     result: { id: 'a1', name: 'Dummy', artist: 'Portishead', image: 'https://i.scdn.co/image/a', releaseDate: '1994-08-22' },
-    imageMarkup: ['class="track-image spotify-art"'],
+    imageMarkup: /<img[^>]*class="track-image spotify-art"[^>]*>/,
   },
   {
     name: 'artist',
     render: (query: string) => ArtistSearchPage({ query }).toString(),
     result: { id: 'r1', name: 'Portishead', image: 'https://i.scdn.co/image/p' },
     // Artist photos stay round; the no-crop rule covers album artwork only.
-    imageMarkup: ['spotify-art', 'border-radius:50%'],
+    imageMarkup: /<img[^>]*class="track-image spotify-art"[^>]*style="border-radius:50%;"[^>]*>/,
   },
 ];
 
@@ -46,7 +46,7 @@ describe.each(cases)('$name search attribution', ({ name, render, result, imageM
   it(`${name} search shows the set line once results render`, async () => {
     const page = await run({ '/api/internal/search': { data: [result] } });
     expect(page.prop('spotify-set-line', 'hidden')).toBe(false);
-    for (const markup of imageMarkup) expect(page.html('search-results')).toContain(markup);
+    expect(page.html('search-results')).toMatch(imageMarkup);
   });
 
   it(`${name} search keeps the set line hidden with no results`, async () => {

@@ -6,6 +6,7 @@ import {
   embedFooterText,
   formatStreamingLinks,
   genreUrl,
+  spotifyCreditFor,
   spotifyListenLink,
 } from '../format';
 
@@ -94,10 +95,29 @@ describe('formatStreamingLinks', () => {
 });
 
 describe('embedFooterText', () => {
-  it('credits Spotify ahead of the hint when the embed shows Spotify content', () => {
-    expect(embedFooterText('Type /listento to find an album', true)).toBe('Album art and details from Spotify · Type /listento to find an album');
+  it('credits Spotify for art and details ahead of the hint', () => {
+    expect(embedFooterText('Type /listento to find an album', 'art-and-details')).toBe(
+      'Album art and details from Spotify · Type /listento to find an album'
+    );
   });
-  it('leaves the hint alone when it does not', () => {
-    expect(embedFooterText('Type /listenurl to fetch another URL.', false)).toBe('Type /listenurl to fetch another URL.');
+  it('credits Spotify for details alone when the embed shows no Spotify art', () => {
+    expect(embedFooterText('Type /listenurl to fetch another URL.', 'details')).toBe(
+      'Details from Spotify · Type /listenurl to fetch another URL.'
+    );
+  });
+  it('leaves the hint alone when the embed shows nothing from Spotify', () => {
+    expect(embedFooterText('Type /listenurl to fetch another URL.', 'none')).toBe('Type /listenurl to fetch another URL.');
+  });
+});
+
+describe('spotifyCreditFor', () => {
+  it('credits art and details for a Spotify album', () => {
+    expect(spotifyCreditFor({ spotifyUrl: 'https://open.spotify.com/album/1', thumbnailUrl: 'https://i.scdn.co/image/a' })).toBe('art-and-details');
+  });
+  it('credits details alone for a track, which carries no art', () => {
+    expect(spotifyCreditFor({ spotifyUrl: 'https://open.spotify.com/track/1', thumbnailUrl: null })).toBe('details');
+  });
+  it('credits nothing for an Apple Music link with no Spotify match', () => {
+    expect(spotifyCreditFor({ spotifyUrl: null, thumbnailUrl: null })).toBe('none');
   });
 });

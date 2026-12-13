@@ -37,11 +37,31 @@ export function spotifyListenLink(url: string): string {
 }
 
 /**
- * Embed footer text, crediting Spotify ahead of the hint when the embed
- * shows Spotify art or Spotify-supplied names. Text only: Discord gets no logo.
+ * What an embed shows that came from Spotify: its art and names, names only, or nothing
  */
-export function embedFooterText(hint: string, creditSpotify: boolean): string {
-  return creditSpotify ? `Album art and details from Spotify · ${hint}` : hint;
+export type SpotifyCredit = 'art-and-details' | 'details' | 'none';
+
+/**
+ * Credit for a resolved streaming link. A lookup that resolved through Spotify
+ * carries a Spotify URL and Spotify's names; its thumbnail, when present, is
+ * Spotify's art. Without a Spotify URL the names are Apple Music's.
+ */
+export function spotifyCreditFor(links: {
+  spotifyUrl?: string | null;
+  thumbnailUrl?: string | null;
+}): SpotifyCredit {
+  if (!links.spotifyUrl) return 'none';
+  return links.thumbnailUrl ? 'art-and-details' : 'details';
+}
+
+/**
+ * Embed footer text, crediting Spotify ahead of the hint for what the embed
+ * shows from Spotify. Text only: Discord gets no logo.
+ */
+export function embedFooterText(hint: string, credit: SpotifyCredit): string {
+  if (credit === 'art-and-details') return `Album art and details from Spotify · ${hint}`;
+  if (credit === 'details') return `Details from Spotify · ${hint}`;
+  return hint;
 }
 
 /**

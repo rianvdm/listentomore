@@ -106,8 +106,11 @@ export async function handleListento(
             url: spotifyResult.image || NO_IMAGE_URL,
           },
           footer: {
-            // Title, year, and thumbnail all come from Spotify
-            text: embedFooterText('Type /listento to find an album', true),
+            // Title and year come from Spotify, and so does the thumbnail when there is one
+            text: embedFooterText(
+              'Type /listento to find an album',
+              spotifyResult.image ? 'art-and-details' : 'details'
+            ),
           },
         },
       ],

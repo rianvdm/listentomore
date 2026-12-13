@@ -12,7 +12,7 @@ import {
   deleteInitialResponse,
   MessageFlags,
 } from '../lib/discord';
-import { albumUrl, embedFooterText, formatStreamingLinks } from '../lib/format';
+import { albumUrl, embedFooterText, formatStreamingLinks, spotifyCreditFor } from '../lib/format';
 import { getUsername } from '../types';
 import type { DiscordInteraction } from '../types';
 
@@ -84,7 +84,7 @@ export async function handleListenurl(
     // always does, and an Apple Music URL that matched on Spotify returns
     // Spotify's names (and, for albums, Spotify's art). An unmatched Apple
     // Music URL returns Apple's names, no art, and no Spotify URL.
-    const creditSpotify = Boolean(linkData.spotifyUrl);
+    const spotifyCredit = spotifyCreditFor(linkData);
 
     const username = getUsername(interaction);
 
@@ -100,7 +100,7 @@ export async function handleListenurl(
             url: linkData.thumbnailUrl || NO_IMAGE_URL,
           },
           footer: {
-            text: embedFooterText('Type /listenurl to fetch another URL.', creditSpotify),
+            text: embedFooterText('Type /listenurl to fetch another URL.', spotifyCredit),
           },
         },
       ],

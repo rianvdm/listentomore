@@ -25,7 +25,11 @@ const ARTIST = {
   spotifyUrl: 'https://open.spotify.com/artist/4Z8W4fKeB5YxbusRsdQVPb',
 };
 
-const LOGO_UNDER_COVER = /<div class="detail-cover">[\s\S]*?<img[^>]*class="spotify-art"[\s\S]*?class="spotify-logo"[\s\S]*?<\/div>/;
+// The cover and the logo share one detail-cover wrapper, cover first: no </div> may fall between them.
+const INSIDE_WRAPPER = String.raw`(?:(?!<\/div>)[\s\S])*?`;
+const LOGO_UNDER_COVER = new RegExp(
+  `<div class="detail-cover">${INSIDE_WRAPPER}<img[^>]*class="spotify-art"${INSIDE_WRAPPER}class="spotify-logo"${INSIDE_WRAPPER}<\\/div>`,
+);
 const ALBUM_LINK = '<a href="https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE" target="_blank" rel="noopener noreferrer">LISTEN ON SPOTIFY ↗</a>';
 // The markup, not the bare class name: Layout inlines the stylesheet, which names .spotify-logo on every page.
 const LOGO_MARKUP = 'class="spotify-logo"';
@@ -82,13 +86,13 @@ describe('Artist detail page Spotify attribution', () => {
 
   it('artist page links to the artist on Spotify after the popular albums', () => {
     const html = artistHtml();
-    const match = html.match(
-      /id="popular-albums"[\s\S]*?<a href="https:\/\/open\.spotify\.com\/artist\/4Z8W4fKeB5YxbusRsdQVPb" target="_blank" rel="noopener noreferrer">LISTEN ON SPOTIFY ↗<\/a>/,
-    );
+    const link =
+      '<p><a href="https://open.spotify.com/artist/4Z8W4fKeB5YxbusRsdQVPb" target="_blank" rel="noopener noreferrer">LISTEN ON SPOTIFY ↗</a></p>';
+    const linkAt = html.indexOf(link);
 
-    expect(match).not.toBeNull();
-    // Inside the no-wrap-text column: before the similar artists, which sit below the wrapper.
-    expect(match!.index!).toBeLessThan(html.indexOf('id="similar-artists"'));
+    expect(linkAt).toBeGreaterThan(html.indexOf('id="popular-albums"'));
+    // Last child of the no-wrap-text column: the column and the wrapper close right after it, then similar artists start.
+    expect(html.slice(linkAt + link.length)).toMatch(/^<\/div><\/div><div id="similar-artists"/);
   });
 });
 
