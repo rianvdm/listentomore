@@ -14,7 +14,7 @@ app.get('/', (c) => {
   const apiKey = c.get('apiKey');
   return c.json({
     message: 'Listen To More API',
-    version: '1.0.0',
+    version: '1.2.0',
     documentation: 'https://github.com/rianvdm/listentomore/blob/main/docs/API.md',
     auth: {
       authenticated: !!apiKey,
