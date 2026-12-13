@@ -11,7 +11,7 @@ import {
   deleteInitialResponse,
   MessageFlags,
 } from '../lib/discord';
-import { albumUrl, formatStreamingLinks } from '../lib/format';
+import { albumUrl, embedFooterText, formatStreamingLinks, spotifyListenLink } from '../lib/format';
 import { getUsername } from '../types';
 import type { DiscordInteraction } from '../types';
 
@@ -87,7 +87,7 @@ export async function handleListento(
         appleUrl: linksResult.appleMusic?.url || undefined,
         deezerUrl: undefined, // Not implemented yet
       })
-      : `[Spotify](${spotifyResult.url})`;
+      : spotifyListenLink(spotifyResult.url);
 
     const username = getUsername(interaction);
     const introMessage =
@@ -106,7 +106,8 @@ export async function handleListento(
             url: spotifyResult.image || NO_IMAGE_URL,
           },
           footer: {
-            text: 'Type /listento to find an album',
+            // Title, year, and thumbnail all come from Spotify
+            text: embedFooterText('Type /listento to find an album', true),
           },
         },
       ],

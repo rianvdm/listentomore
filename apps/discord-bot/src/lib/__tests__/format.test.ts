@@ -3,8 +3,10 @@ import {
   albumUrl,
   artistUrl,
   capitalizeWords,
+  embedFooterText,
   formatStreamingLinks,
   genreUrl,
+  spotifyListenLink,
 } from '../format';
 
 describe('capitalizeWords', () => {
@@ -51,6 +53,12 @@ describe('genreUrl', () => {
   });
 });
 
+describe('spotifyListenLink', () => {
+  it('uses the wording Spotify requires', () => {
+    expect(spotifyListenLink('https://open.spotify.com/album/1')).toBe('[LISTEN ON SPOTIFY](https://open.spotify.com/album/1)');
+  });
+});
+
 describe('formatStreamingLinks', () => {
   it('joins all provided links with bullets', () => {
     const out = formatStreamingLinks({
@@ -60,8 +68,16 @@ describe('formatStreamingLinks', () => {
       deezerUrl: 'https://deezer.com/x',
     });
     expect(out).toBe(
-      '[SongLink](https://song.link/x) • [Spotify](https://spotify.com/x) • [Apple Music](https://music.apple.com/x) • [Deezer](https://deezer.com/x)'
+      '[SongLink](https://song.link/x) • [LISTEN ON SPOTIFY](https://spotify.com/x) • [Apple Music](https://music.apple.com/x) • [Deezer](https://deezer.com/x)'
     );
+  });
+
+  it('words the Spotify link as Spotify requires and leaves the others alone', () => {
+    expect(formatStreamingLinks({
+      pageUrl: 'https://album.link/x',
+      spotifyUrl: 'https://open.spotify.com/album/1',
+      appleUrl: 'https://music.apple.com/x',
+    })).toBe('[SongLink](https://album.link/x) • [LISTEN ON SPOTIFY](https://open.spotify.com/album/1) • [Apple Music](https://music.apple.com/x)');
   });
 
   it('omits missing links', () => {
@@ -69,10 +85,19 @@ describe('formatStreamingLinks', () => {
       spotifyUrl: 'https://spotify.com/x',
       appleUrl: 'https://music.apple.com/x',
     });
-    expect(out).toBe('[Spotify](https://spotify.com/x) • [Apple Music](https://music.apple.com/x)');
+    expect(out).toBe('[LISTEN ON SPOTIFY](https://spotify.com/x) • [Apple Music](https://music.apple.com/x)');
   });
 
   it('returns an empty string when all links are missing', () => {
     expect(formatStreamingLinks({})).toBe('');
+  });
+});
+
+describe('embedFooterText', () => {
+  it('credits Spotify ahead of the hint when the embed shows Spotify content', () => {
+    expect(embedFooterText('Type /listento to find an album', true)).toBe('Album art and details from Spotify · Type /listento to find an album');
+  });
+  it('leaves the hint alone when it does not', () => {
+    expect(embedFooterText('Type /listenurl to fetch another URL.', false)).toBe('Type /listenurl to fetch another URL.');
   });
 });

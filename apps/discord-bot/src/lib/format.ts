@@ -30,6 +30,21 @@ export function genreUrl(genre: string): string {
 }
 
 /**
+ * Link to one album or track on Spotify, worded as Spotify's guidelines require
+ */
+export function spotifyListenLink(url: string): string {
+  return `[LISTEN ON SPOTIFY](${url})`;
+}
+
+/**
+ * Embed footer text, crediting Spotify ahead of the hint when the embed
+ * shows Spotify art or Spotify-supplied names. Text only: Discord gets no logo.
+ */
+export function embedFooterText(hint: string, creditSpotify: boolean): string {
+  return creditSpotify ? `Album art and details from Spotify · ${hint}` : hint;
+}
+
+/**
  * Format streaming links as a compact line for Discord messages
  */
 export function formatStreamingLinks(links: {
@@ -41,7 +56,7 @@ export function formatStreamingLinks(links: {
   const parts: string[] = [];
 
   if (links.pageUrl) parts.push(`[SongLink](${links.pageUrl})`);
-  if (links.spotifyUrl) parts.push(`[Spotify](${links.spotifyUrl})`);
+  if (links.spotifyUrl) parts.push(spotifyListenLink(links.spotifyUrl));
   if (links.appleUrl) parts.push(`[Apple Music](${links.appleUrl})`);
   if (links.deezerUrl) parts.push(`[Deezer](${links.deezerUrl})`);
 
