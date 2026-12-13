@@ -252,7 +252,7 @@ describe('session loading scope', () => {
     });
 
     it('still loads the session for public API routes', async () => {
-      const res = await request('/api/v1/album?artist=a&album=b', { signedIn: true });
+      const res = await request('/api/v1/genre?q=a', { signedIn: true });
 
       // No API key, so requireAuth rejects as before; the session middleware ran first
       expect(res.status).toBe(401);
