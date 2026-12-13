@@ -430,7 +430,42 @@ describe('insights album picks Spotify attribution', () => {
       await run.settle();
       expect(run.element(SET_LINE).hidden).toBe(true);
     });
+
+    // The initial picks are still loading when Refresh is clicked, then answer after it.
+    it(`ignores initial picks that answer after a refresh started, then the refresh ${name}`, async () => {
+      const initialPicks = deferred();
+      const refreshedPicks = deferred();
+      const run = await runScript(owner, { data: week }, (call: number) => (call === 0 ? initialPicks : refreshedPicks));
+      run.element('refresh-btn').dispatch('click');
+      const writesAtClick = run.innerHtmlWrites.length;
+      initialPicks.resolve(withArt);
+      await run.settle();
+      expect(run.element(SET_LINE).hidden).toBe(true);
+      expect(run.innerHtmlWrites.slice(writesAtClick).some((html) => html.includes('album-cards'))).toBe(false);
+      answer(refreshedPicks);
+      await run.settle();
+      expect(run.element(SET_LINE).hidden).toBe(true);
+    });
   }
+
+  it('keeps refreshed picks and their set line when the initial picks fail after them', async () => {
+    const initialPicks = deferred();
+    const run = await runScript(owner, { data: week }, (call: number) => (call === 0 ? initialPicks : withArt));
+    run.element('refresh-btn').dispatch('click');
+    await run.settle();
+    expect(run.element(SET_LINE).hidden).toBe(false);
+    const writesAfterRefresh = run.innerHtmlWrites.length;
+    initialPicks.reject(new SyntaxError('Unexpected token'));
+    await run.settle();
+    expect(run.element(SET_LINE).hidden).toBe(false);
+    expect(run.innerHtmlWrites.length).toBe(writesAfterRefresh);
+  });
+
+  it('marks pick covers as small Spotify art', async () => {
+    const run = await runScript(owner, { data: week }, withArt);
+    const cards = run.innerHtmlWrites.filter((html) => html.includes('class="album-cards"')).at(-1) ?? '';
+    expect(cards).toContain('class="album-card-image spotify-art spotify-art--small"');
+  });
 
   // The model is asked for 4 picks but has returned as many as 16 (see packages/config/src/ai.ts).
   it('shows at most 20 picks, the most Spotify allows in one set', async () => {

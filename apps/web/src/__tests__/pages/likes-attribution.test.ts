@@ -72,6 +72,18 @@ describe('likes page Spotify attribution', () => {
     expect(page.prop('loved-spotify-set-line', 'hidden')).toBe(false);
   });
 
+  // A link alone leaves the Last.fm art in place, so the set shows no Spotify art to attribute.
+  it('keeps the loved set line hidden when a match has a link but no art', async () => {
+    const page = await run({
+      '/api/internal/search': { data: [{ image: null, url: 'https://open.spotify.com/track/1' }] },
+    });
+    expect(page.html('loved-links-0')).toContain(
+      '<a href="https://open.spotify.com/track/1" target="_blank" rel="noopener noreferrer">LISTEN ON SPOTIFY ↗</a>',
+    );
+    expect(page.html('loved-image-0')).toBe('');
+    expect(page.prop('loved-spotify-set-line', 'hidden')).toBeUndefined();
+  });
+
   it('keeps the loved set line hidden when no track matches on Spotify', async () => {
     const page = await run({ '/api/internal/search': { data: [] } });
     expect(page.prop('loved-spotify-set-line', 'hidden')).toBeUndefined();

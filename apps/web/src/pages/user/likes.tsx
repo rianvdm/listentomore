@@ -176,7 +176,8 @@ export function UserLikesPage({
                 if (el) el.textContent = '';
               });
 
-            // Fetch Spotify track data for image and streaming link
+            // Fetch Spotify track data for image and streaming link. Only Spotify art reveals the set line: a link
+            // alone leaves the Last.fm art in place.
             internalFetch('/api/internal/search?q=' + encodeURIComponent(track.artist + ' ' + track.title) + '&type=track')
               .then(function(r) { return r.json(); })
               .then(function(data) {
@@ -197,7 +198,6 @@ export function UserLikesPage({
                     var linksEl = document.getElementById('loved-links-' + index);
                     if (linksEl) {
                       linksEl.innerHTML = ' \\u2022 <a href="' + spotifyTrack.url + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
-                      showSetLine('loved-spotify-set-line');
                     }
                   }
                 }

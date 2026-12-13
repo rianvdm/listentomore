@@ -95,8 +95,8 @@ export function UserInsightsPage({
           var MAX_PICKS = 20;
           var refreshCooldown = 0;
           var refreshInterval = null;
-          // Bumped by each load. Summary callbacks from an earlier load are ignored, so after a Refresh only the
-          // newest load can show or hide the note.
+          // Bumped by each load. Summary and picks callbacks from an earlier load are ignored, so after a Refresh
+          // only the newest load can show or hide the note, the picks, and their set line.
           var loadGeneration = 0;
 
           function escapeHtml(str) {
@@ -220,6 +220,7 @@ export function UserInsightsPage({
             internalFetch('/api/internal/user-insights-recommendations?username=' + encodeURIComponent(username) + refreshParam)
               .then(function(r) { return r.json(); })
               .then(function(data) {
+                if (generation !== loadGeneration) return;
                 var recsEl = document.getElementById('insights-recommendations');
                 if (!recsEl) return;
 
@@ -236,6 +237,7 @@ export function UserInsightsPage({
                 renderAlbumCards(data.data);
               })
               .catch(function(err) {
+                if (generation !== loadGeneration) return;
                 console.error('Insights recommendations error:', err);
                 setPicksSetLineHidden(true);
                 var el = document.getElementById('insights-recommendations');
@@ -264,7 +266,7 @@ export function UserInsightsPage({
               html += '<div class="album-card">';
               html += '<a href="' + albumHref + '" class="album-card-image-link">';
               if (album.albumArt) {
-                html += '<img src="' + album.albumArt + '" alt="' + escapeHtml(album.albumName) + '" class="album-card-image" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
+                html += '<img src="' + album.albumArt + '" alt="' + escapeHtml(album.albumName) + '" class="album-card-image spotify-art spotify-art--small" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
               } else {
                 html += '<div class="album-card-image placeholder-image"></div>';
               }
