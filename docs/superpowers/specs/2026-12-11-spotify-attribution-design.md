@@ -1,7 +1,7 @@
 # Design: Spotify attribution and v1 API trim
 
 **Date:** 2026-12-11
-**Status:** Draft, awaiting owner approval
+**Status:** Approved by owner 2026-12-13
 **Branch:** `spotify-attribution`
 
 ## Why
