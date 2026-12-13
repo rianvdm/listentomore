@@ -4,6 +4,24 @@
 
 import { FALLBACK_RESPONSE_PATTERN } from '@listentomore/ai';
 import { AI_SUMMARY_LABEL_HTML } from '../components/ui/AiSummaryLabel';
+import { jsonForInlineScript } from './inline-script';
+
+/**
+ * escapeHtml - Escapes a value for HTML text or a quoted attribute before it is concatenated into
+ * innerHTML. Every external value (query, API name, URL, id) goes through it exactly once.
+ * String replacement, no DOM: the textContent/innerHTML trick leaves `"` raw, which breaks attributes.
+ */
+export const escapeHtmlScript = `
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+`;
 
 /**
  * enrichLinks - Enriches search links with Spotify IDs for direct navigation
@@ -131,8 +149,8 @@ export const clientUtilsScript = enrichLinksScript + enrichAlbumMentionsScript;
 export function aiContentClientScript(publicSummaries: boolean): string {
   return `
 window.__PUBLIC_SUMMARIES__ = ${publicSummaries === true};
-var aiSummaryLabel = window.__PUBLIC_SUMMARIES__ ? ${JSON.stringify(AI_SUMMARY_LABEL_HTML)} : '';
-var aiFallbackPattern = new RegExp(${JSON.stringify(FALLBACK_RESPONSE_PATTERN.source)}, ${JSON.stringify(FALLBACK_RESPONSE_PATTERN.flags)});
+var aiSummaryLabel = window.__PUBLIC_SUMMARIES__ ? ${jsonForInlineScript(AI_SUMMARY_LABEL_HTML)} : '';
+var aiFallbackPattern = new RegExp(${jsonForInlineScript(FALLBACK_RESPONSE_PATTERN.source)}, ${jsonForInlineScript(FALLBACK_RESPONSE_PATTERN.flags)});
 
 function isAiFallback(text) {
   return aiFallbackPattern.test(String(text || '').trim());

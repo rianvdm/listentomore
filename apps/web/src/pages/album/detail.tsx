@@ -17,7 +17,8 @@ import {
   SpotifyListenLink,
   SpotifyLogo,
 } from '../../components/ui';
-import { aiContentClientScript, enrichLinksScript } from '../../utils/client-scripts';
+import { aiContentClientScript, enrichLinksScript, escapeHtmlScript } from '../../utils/client-scripts';
+import { jsonForInlineScript } from '../../utils/inline-script';
 import { loadPublicSummary, publicSummariesEnabled } from '../../utils/public-summaries';
 import { readRef } from '../../utils/referral';
 import type { Ref } from '../../utils/referral';
@@ -218,14 +219,15 @@ export function AlbumDetailPage({
       {/* Progressive loading script */}
       <script dangerouslySetInnerHTML={{ __html: `
         ${enrichLinksScript}
+        ${escapeHtmlScript}
         ${aiContentClientScript(publicSummaries)}
 
         window.__AI_SUMMARY_RENDERED__ = ${summaryRendered};
         window.__AI_RECS_RENDERED__ = ${recommendationsRendered};
 
         (function() {
-          var albumId = ${JSON.stringify(album.id)};
-          var spotifyUrl = ${JSON.stringify(album.spotifyUrl)};
+          var albumId = ${jsonForInlineScript(album.id)};
+          var spotifyUrl = ${jsonForInlineScript(album.spotifyUrl)};
           // AI routes take the Spotify ID, not names: titles in a query string can trip the zone WAF.
           var aiQuery = '?spotifyId=' + encodeURIComponent(albumId);
 
@@ -235,15 +237,15 @@ export function AlbumDetailPage({
             .then(function(data) {
               if (data.error) throw new Error(data.error);
               var links = data.data;
-              var html = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a><br/>';
-              if (links.appleUrl) html += '<a href="' + links.appleUrl + '" target="_blank" rel="noopener noreferrer">Apple Music ↗</a><br/>';
-              if (links.songlinkUrl) html += '<a href="' + links.songlinkUrl + '" target="_blank" rel="noopener noreferrer">More services ↗</a><br/>';
+              var html = '<a href="' + escapeHtml(spotifyUrl) + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a><br/>';
+              if (links.appleUrl) html += '<a href="' + escapeHtml(links.appleUrl) + '" target="_blank" rel="noopener noreferrer">Apple Music ↗</a><br/>';
+              if (links.songlinkUrl) html += '<a href="' + escapeHtml(links.songlinkUrl) + '" target="_blank" rel="noopener noreferrer">More services ↗</a><br/>';
               document.getElementById('streaming-links').innerHTML = html;
             })
             .catch(function(e) {
               console.error('Streaming links error:', e);
               // Keep just Spotify link on error
-              document.getElementById('streaming-links').innerHTML = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
+              document.getElementById('streaming-links').innerHTML = '<a href="' + escapeHtml(spotifyUrl) + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
             });
 
           // Server-rendered recommendations still need their search links enriched

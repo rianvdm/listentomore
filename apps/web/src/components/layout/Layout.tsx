@@ -6,6 +6,7 @@ import type { Child } from 'hono/jsx';
 import { SITE_CONFIG } from '@listentomore/config';
 import type { User } from '@listentomore/db';
 import { globalStyles } from '../../styles/globals';
+import { jsonForInlineScript } from '../../utils/inline-script';
 import { NavBar } from './NavBar';
 import { Banner } from './Banner';
 
@@ -100,7 +101,7 @@ export function Layout({ children, title, description, image, url, noindex, inte
           <script
             dangerouslySetInnerHTML={{
               __html: `
-                window.__INTERNAL_TOKEN__ = '${internalToken}';
+                window.__INTERNAL_TOKEN__ = ${jsonForInlineScript(internalToken)};
                 window.internalFetch = function(url, options) {
                   options = options || {};
                   options.headers = options.headers || {};

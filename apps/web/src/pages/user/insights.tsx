@@ -6,6 +6,8 @@ import { Layout } from '../../components/layout';
 import { UserProfileNav } from '../../components/layout/UserProfileNav';
 import { UserProfileHeader } from '../../components/layout/UserProfileHeader';
 import { SpotifySetLine } from '../../components/ui';
+import { escapeHtmlScript } from '../../utils/client-scripts';
+import { jsonForInlineScript } from '../../utils/inline-script';
 import { SPOTIFY_HOME_URL } from '../../utils/spotify-attribution';
 import type { Database, User } from '@listentomore/db';
 
@@ -87,10 +89,12 @@ export function UserInsightsPage({
       <script
         dangerouslySetInnerHTML={{
           __html: `
+        ${escapeHtmlScript}
+
         (function() {
-          var username = ${JSON.stringify(username)};
-          var isOwner = ${isOwner};
-          var loadingText = ${JSON.stringify(loadingText)};
+          var username = ${jsonForInlineScript(username)};
+          var isOwner = ${isOwner === true};
+          var loadingText = ${jsonForInlineScript(loadingText)};
           // Spotify allows at most 20 items in one set of its content. The model is asked for 4 picks but can return more.
           var MAX_PICKS = 20;
           var refreshCooldown = 0;
@@ -98,12 +102,6 @@ export function UserInsightsPage({
           // Bumped by each load. Summary and picks callbacks from an earlier load are ignored, so after a Refresh
           // only the newest load can show or hide the note, the picks, and their set line.
           var loadGeneration = 0;
-
-          function escapeHtml(str) {
-            var div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-          }
 
           // Replaces the summary with one paragraph of text. Response text only ever goes through textContent.
           function showSummaryText(text, className, innerClassName) {
@@ -257,16 +255,16 @@ export function UserInsightsPage({
             var html = '<div class="album-cards">';
             albums.forEach(function(album) {
               var albumHref = album.spotifyId
-                ? '/album/' + album.spotifyId
+                ? '/album/' + escapeHtml(album.spotifyId)
                 : '/album?q=' + encodeURIComponent(album.artistName + ' ' + album.albumName);
               var artistHref = album.artistSpotifyId
-                ? '/artist/' + album.artistSpotifyId
+                ? '/artist/' + escapeHtml(album.artistSpotifyId)
                 : '/artist?q=' + encodeURIComponent(album.artistName);
 
               html += '<div class="album-card">';
               html += '<a href="' + albumHref + '" class="album-card-image-link">';
               if (album.albumArt) {
-                html += '<img src="' + album.albumArt + '" alt="' + escapeHtml(album.albumName) + '" class="album-card-image spotify-art spotify-art--small" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
+                html += '<img src="' + escapeHtml(album.albumArt) + '" alt="' + escapeHtml(album.albumName) + '" class="album-card-image spotify-art spotify-art--small" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
               } else {
                 html += '<div class="album-card-image placeholder-image"></div>';
               }
