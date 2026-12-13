@@ -237,15 +237,15 @@ export function AlbumDetailPage({
             .then(function(data) {
               if (data.error) throw new Error(data.error);
               var links = data.data;
-              var html = '<a href="' + escapeHtml(spotifyUrl) + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a><br/>';
-              if (links.appleUrl) html += '<a href="' + escapeHtml(links.appleUrl) + '" target="_blank" rel="noopener noreferrer">Apple Music ↗</a><br/>';
-              if (links.songlinkUrl) html += '<a href="' + escapeHtml(links.songlinkUrl) + '" target="_blank" rel="noopener noreferrer">More services ↗</a><br/>';
+              var html = '<a href="' + safeLinkUrl(spotifyUrl) + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a><br/>';
+              if (links.appleUrl) html += '<a href="' + safeLinkUrl(links.appleUrl) + '" target="_blank" rel="noopener noreferrer">Apple Music ↗</a><br/>';
+              if (links.songlinkUrl) html += '<a href="' + safeLinkUrl(links.songlinkUrl) + '" target="_blank" rel="noopener noreferrer">More services ↗</a><br/>';
               document.getElementById('streaming-links').innerHTML = html;
             })
             .catch(function(e) {
               console.error('Streaming links error:', e);
               // Keep just Spotify link on error
-              document.getElementById('streaming-links').innerHTML = '<a href="' + escapeHtml(spotifyUrl) + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
+              document.getElementById('streaming-links').innerHTML = '<a href="' + safeLinkUrl(spotifyUrl) + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
             });
 
           // Server-rendered recommendations still need their search links enriched

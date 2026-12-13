@@ -21,6 +21,12 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+// For a provider-supplied URL placed in an href: the escaped URL when it is absolute HTTPS, otherwise
+// an empty string, so a javascript: or data: URL from an API response can never become a link target.
+function safeLinkUrl(url) {
+  return /^https:\\/\\//i.test(String(url || '')) ? escapeHtml(url) : '';
+}
 `;
 
 /**

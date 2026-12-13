@@ -199,7 +199,7 @@ export function UserLikesPage({
                   if (spotifyTrack.url) {
                     var linksEl = document.getElementById('loved-links-' + index);
                     if (linksEl) {
-                      linksEl.innerHTML = ' \\u2022 <a href="' + escapeHtml(spotifyTrack.url) + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
+                      linksEl.innerHTML = ' \\u2022 <a href="' + safeLinkUrl(spotifyTrack.url) + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
                     }
                   }
                 }

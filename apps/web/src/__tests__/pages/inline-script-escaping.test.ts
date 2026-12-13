@@ -57,6 +57,10 @@ describe('album search result escaping', () => {
       marker: SEARCH_SCRIPT,
     });
     expect(run.html('search-results')).not.toContain('<img src=x');
+    // The card itself rendered (not the error fallback), with the name escaped in its text and its alt.
+    const escaped = '&quot;&gt;&lt;img src=x onerror=alert(1)&gt;';
+    expect(run.html('search-results')).toContain(`<p class="track-name">${escaped}</p>`);
+    expect(run.html('search-results')).toContain(`alt="${escaped}"`);
   });
 });
 
@@ -127,5 +131,47 @@ describe('shared client escapeHtml', () => {
 
   it('stringifies numbers', () => {
     expect(escapeHtml(1994)).toBe('1994');
+  });
+});
+
+describe('shared client safeLinkUrl', () => {
+  function safeLinkUrl(value: unknown): string {
+    const fn = new Function(`${escapeHtmlScript}\nreturn safeLinkUrl;`)() as (value: unknown) => string;
+    return fn(value);
+  }
+
+  it('passes an HTTPS URL through, escaped for an attribute', () => {
+    expect(safeLinkUrl('https://open.spotify.com/album/1?si=a&b="c"')).toBe(
+      'https://open.spotify.com/album/1?si=a&amp;b=&quot;c&quot;',
+    );
+  });
+
+  it.each(['javascript:alert(1)', 'JaVaScRiPt:alert(1)', ' javascript:alert(1)', 'data:text/html,x', 'http://example.com', '//example.com', ''])(
+    'rejects %j',
+    (url) => {
+      expect(safeLinkUrl(url)).toBe('');
+    },
+  );
+
+  it('rejects null and undefined', () => {
+    expect(safeLinkUrl(null)).toBe('');
+    expect(safeLinkUrl(undefined)).toBe('');
+  });
+});
+
+describe('provider links', () => {
+  it('never turns a javascript: URL from the Spotify search into a loved-track link', async () => {
+    const lovedTracks = [{ artist: 'Portishead', title: 'Roads' }] as unknown as LovedTrack[];
+    const html = UserLikesPage({
+      username: 'viewer',
+      lastfmUsername: 'viewer',
+      lovedTracks,
+      topArtists: [] as TopArtist[],
+    } as Parameters<typeof UserLikesPage>[0]).toString();
+    const run = await runPageScript(html, {
+      authenticated: false,
+      responses: { '/api/internal/search': { data: [{ image: null, url: 'javascript:alert(1)' }] } },
+    });
+    expect(run.html('loved-links-0')).not.toContain('javascript:');
   });
 });
