@@ -8,7 +8,15 @@ import { isSpotifyId } from '@listentomore/shared';
 import { SpotifyNotFoundError } from '@listentomore/spotify';
 import type { SpotifyService } from '@listentomore/spotify';
 import { Layout } from '../../components/layout';
-import { AiSummaryLabel, NotFoundPage, RateLimitedPage, SignInCTA, SignInGate } from '../../components/ui';
+import {
+  AiSummaryLabel,
+  NotFoundPage,
+  RateLimitedPage,
+  SignInCTA,
+  SignInGate,
+  SpotifyListenLink,
+  SpotifyLogo,
+} from '../../components/ui';
 import { aiContentClientScript, enrichLinksScript } from '../../utils/client-scripts';
 import { loadPublicSummary, publicSummariesEnabled } from '../../utils/public-summaries';
 import { readRef } from '../../utils/referral';
@@ -103,12 +111,16 @@ export function ArtistDetailPage({
         {/* Image + Info Layout */}
         <section class="track_ul2">
           <div class="image-text-wrapper">
-            <img
-              src={artistImage}
-              alt={artist.name}
-              style={{ maxWidth: '100%', width: '220px', height: 'auto' }}
-              onerror="this.onerror=null;this.src='https://file.elezea.com/noun-no-image.png'"
-            />
+            <div class="detail-cover">
+              <img
+                class="spotify-art"
+                src={artistImage}
+                alt={artist.name}
+                style={{ maxWidth: '100%', width: '220px', height: 'auto' }}
+                onerror="this.onerror=null;this.src='https://file.elezea.com/noun-no-image.png'"
+              />
+              <SpotifyLogo />
+            </div>
             <div class="no-wrap-text">
               {/* Genre - loaded via JS from Last.fm tags */}
               <p id="genre-section">
@@ -128,6 +140,10 @@ export function ArtistDetailPage({
                   <li class="text-muted">Loading...</li>
                 </ul>
               </div>
+
+              <p>
+                <SpotifyListenLink href={artist.spotifyUrl} />
+              </p>
             </div>
           </div>
 

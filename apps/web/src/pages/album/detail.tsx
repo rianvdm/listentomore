@@ -8,11 +8,20 @@ import { isSpotifyId } from '@listentomore/shared';
 import { SpotifyNotFoundError } from '@listentomore/spotify';
 import type { SpotifyService } from '@listentomore/spotify';
 import { Layout } from '../../components/layout';
-import { AiSummaryLabel, NotFoundPage, RateLimitedPage, SignInCTA, SignInGate } from '../../components/ui';
+import {
+  AiSummaryLabel,
+  NotFoundPage,
+  RateLimitedPage,
+  SignInCTA,
+  SignInGate,
+  SpotifyListenLink,
+  SpotifyLogo,
+} from '../../components/ui';
 import { aiContentClientScript, enrichLinksScript } from '../../utils/client-scripts';
 import { loadPublicSummary, publicSummariesEnabled } from '../../utils/public-summaries';
 import { readRef } from '../../utils/referral';
 import type { Ref } from '../../utils/referral';
+import { SPOTIFY_LISTEN_LABEL } from '../../utils/spotify-attribution';
 
 interface AlbumData {
   id: string;
@@ -130,12 +139,16 @@ export function AlbumDetailPage({
         {/* Image + Info Layout */}
         <section class="track_ul2">
           <div class="image-text-wrapper">
-            <img
-              src={albumImage}
-              alt={album.name}
-              style={{ maxWidth: '100%', width: '220px', height: 'auto' }}
-              onerror="this.onerror=null;this.src='https://file.elezea.com/noun-no-image.png'"
-            />
+            <div class="detail-cover">
+              <img
+                class="spotify-art"
+                src={albumImage}
+                alt={album.name}
+                style={{ maxWidth: '100%', width: '220px', height: 'auto' }}
+                onerror="this.onerror=null;this.src='https://file.elezea.com/noun-no-image.png'"
+              />
+              <SpotifyLogo />
+            </div>
             <div class="no-wrap-text">
               <p>
                 <strong>Released:</strong> {album.releaseYear || 'Unknown'}
@@ -160,9 +173,7 @@ export function AlbumDetailPage({
                 <strong>Streaming:</strong>
                 <br />
                 <span id="streaming-links">
-                  <a href={album.spotifyUrl} target="_blank" rel="noopener noreferrer">
-                    Spotify ↗
-                  </a>
+                  <SpotifyListenLink href={album.spotifyUrl} />
                   <br />
                   <span class="text-muted">Loading more links...</span>
                 </span>
@@ -224,7 +235,7 @@ export function AlbumDetailPage({
             .then(function(data) {
               if (data.error) throw new Error(data.error);
               var links = data.data;
-              var html = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">Spotify ↗</a><br/>';
+              var html = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a><br/>';
               if (links.appleUrl) html += '<a href="' + links.appleUrl + '" target="_blank" rel="noopener noreferrer">Apple Music ↗</a><br/>';
               if (links.songlinkUrl) html += '<a href="' + links.songlinkUrl + '" target="_blank" rel="noopener noreferrer">More services ↗</a><br/>';
               document.getElementById('streaming-links').innerHTML = html;
@@ -232,7 +243,7 @@ export function AlbumDetailPage({
             .catch(function(e) {
               console.error('Streaming links error:', e);
               // Keep just Spotify link on error
-              document.getElementById('streaming-links').innerHTML = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">Spotify ↗</a>';
+              document.getElementById('streaming-links').innerHTML = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
             });
 
           // Server-rendered recommendations still need their search links enriched

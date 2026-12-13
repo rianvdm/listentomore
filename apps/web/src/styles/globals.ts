@@ -618,10 +618,17 @@ h4 {
   margin: 0 auto 2rem;
 }
 
-.image-text-wrapper img {
+/* The cover or photo with the Spotify logo under it; spotify-art sets the image's radius. */
+.detail-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+}
+
+.detail-cover > img.spotify-art {
   max-width: 220px;
   height: auto;
-  border-radius: 10px;
   flex-shrink: 0;
 }
 
@@ -632,7 +639,11 @@ h4 {
     text-align: center;
   }
 
-  .image-text-wrapper img {
+  .detail-cover {
+    align-items: center;
+  }
+
+  .detail-cover > img.spotify-art {
     margin-bottom: 1rem;
   }
 
@@ -1484,7 +1495,7 @@ blockquote {
 }
 
 /* Spotify attribution. Keep this block last: img.spotify-art must win over the
-   .image-text-wrapper img, .track-item-image img, and .track-image:hover rules above. */
+   .track-item-image img and .track-image:hover rules above. */
 .spotify-logo {
   display: inline-block;
   line-height: 0;
