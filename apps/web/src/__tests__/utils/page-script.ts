@@ -1,4 +1,4 @@
-// ABOUTME: Runs a detail page's inline progressive-loading script against stub browser globals.
+// ABOUTME: Runs a page's inline progressive-loading script against stub browser globals.
 // ABOUTME: Lets page tests check what the client script fetches and renders, not only its source text.
 
 /** JSON bodies for internalFetch, keyed by path (the URL before '?'). Unlisted paths get an error body. */
@@ -11,6 +11,8 @@ export interface PageScriptRun {
   html(id: string): string;
   /** Element ids whose links enrichLinks scanned, each listed once. */
   enriched: string[];
+  /** The value the script left on a property of an element, or undefined when it never set one. */
+  prop(id: string, name: string): unknown;
 }
 
 interface StubElement {
@@ -19,11 +21,14 @@ interface StubElement {
   querySelectorAll(selector: string): never[];
 }
 
-// The page's own script is the inline one that defines enrichLinks; Layout's inline scripts don't.
-function pageScript(pageHtml: string): string {
+// Detail pages' own script is the inline one that defines enrichLinks; Layout's inline scripts don't.
+const DEFAULT_MARKER = 'function enrichLinks(';
+
+// The page's own script is the first inline script containing the marker text.
+function pageScript(pageHtml: string, marker: string): string {
   const scripts = [...pageHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  const script = scripts.find((s) => s.includes('function enrichLinks('));
-  if (!script) throw new Error('No progressive-loading script found in the page');
+  const script = scripts.find((s) => s.includes(marker));
+  if (!script) throw new Error(`No inline script containing ${JSON.stringify(marker)} found in the page`);
   return script;
 }
 
@@ -33,7 +38,11 @@ function pageScript(pageHtml: string): string {
  */
 export async function runPageScript(
   pageHtml: string,
-  { authenticated, responses = {} }: { authenticated: boolean; responses?: StubResponses },
+  {
+    authenticated,
+    responses = {},
+    marker = DEFAULT_MARKER,
+  }: { authenticated: boolean; responses?: StubResponses; marker?: string },
 ): Promise<PageScriptRun> {
   const fetches: string[] = [];
   const enriched = new Set<string>();
@@ -68,7 +77,7 @@ export async function runPageScript(
   const marked = { parse: (text: string) => `<p>${text}</p>` };
   const quietConsole = { log: () => {}, error: () => {}, warn: () => {} };
 
-  new Function('window', 'document', 'internalFetch', 'marked', 'console', pageScript(pageHtml))(
+  new Function('window', 'document', 'internalFetch', 'marked', 'console', pageScript(pageHtml, marker))(
     window,
     document,
     internalFetch,
@@ -84,5 +93,7 @@ export async function runPageScript(
     fetches,
     html: (id) => elements.get(id)?.innerHTML ?? '',
     enriched: [...enriched],
+    // Stub elements are plain objects, so whatever the script assigned is read straight back.
+    prop: (id, name) => (elements.get(id) as unknown as Record<string, unknown> | undefined)?.[name],
   };
 }
