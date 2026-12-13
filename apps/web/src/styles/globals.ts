@@ -643,10 +643,6 @@ h4 {
     align-items: center;
   }
 
-  .detail-cover > img.spotify-art {
-    margin-bottom: 1rem;
-  }
-
   .image-text-wrapper .no-wrap-text {
     align-self: stretch;
     text-align: left;
