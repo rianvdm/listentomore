@@ -9,8 +9,10 @@ export const SPOTIFY_OPEN_LABEL = 'OPEN SPOTIFY ↗';
 
 export const SPOTIFY_HOME_URL = 'https://open.spotify.com/';
 
-// A Spotify search for the query, encoded as a single path segment; a blank query opens Spotify's home page.
+// A Spotify search for the query, encoded as a single path segment. A blank query opens Spotify's home page,
+// and so does "." or "..": URL parsers resolve those as path segments, which would drop the query.
 export function spotifySearchUrl(query: string): string {
   const trimmed = query.trim();
-  return trimmed ? `${SPOTIFY_HOME_URL}search/${encodeURIComponent(trimmed)}` : SPOTIFY_HOME_URL;
+  if (!trimmed || trimmed === '.' || trimmed === '..') return SPOTIFY_HOME_URL;
+  return `${SPOTIFY_HOME_URL}search/${encodeURIComponent(trimmed)}`;
 }

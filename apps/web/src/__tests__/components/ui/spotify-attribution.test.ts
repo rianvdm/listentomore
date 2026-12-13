@@ -26,6 +26,13 @@ describe('spotify attribution wording and URLs', () => {
     expect(spotifySearchUrl('  dummy  ')).toBe('https://open.spotify.com/search/dummy');
     expect(spotifySearchUrl('   ')).toBe('https://open.spotify.com/');
   });
+  it('never builds a link whose parsed path drops the query', () => {
+    // "." and ".." are dot segments: a URL parser would collapse /search/. to /search/.
+    expect(spotifySearchUrl('.')).toBe('https://open.spotify.com/');
+    expect(spotifySearchUrl('..')).toBe('https://open.spotify.com/');
+    expect(new URL(spotifySearchUrl('...')).pathname).toBe('/search/...');
+    expect(new URL(spotifySearchUrl('AC/DC')).pathname).toBe('/search/AC%2FDC');
+  });
 });
 
 describe('SpotifyLogo', () => {
@@ -64,10 +71,10 @@ describe('SpotifySetLine and SpotifyListenLink', () => {
 
 describe('styles and theme colour', () => {
   it('defines the attribution and artwork rules', () => {
-    expect(globalStyles).toContain('.spotify-set-line[hidden]');
+    expect(globalStyles).toMatch(/\.spotify-set-line\[hidden\]\s*\{[^}]*display:\s*none/);
     expect(globalStyles).toMatch(/\[data-theme='dark'\] \.spotify-logo-light\s*\{[^}]*display:\s*none/);
     expect(globalStyles).toMatch(/\.spotify-art:hover\s*\{[^}]*transform:\s*none/);
-    expect(globalStyles).toContain('.spotify-art--small');
+    expect(globalStyles).toMatch(/\.spotify-art--small\s*\{[^}]*border-radius:\s*4px/);
   });
   it('uses the site background as theme colour, never Spotify green', () => {
     const html = Layout({ title: 'x', children: '' }).toString();
