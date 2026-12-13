@@ -663,6 +663,11 @@ h4 {
   font-size: 18px;
 }
 
+/* The artist page's Spotify link: set apart from the popular albums list so it doesn't read as one of them. */
+.no-wrap-text #popular-albums + p {
+  margin-top: 0.8em;
+}
+
 .no-wrap-text ul,
 .main-content .no-wrap-text ul {
   list-style-type: none;
@@ -1518,6 +1523,7 @@ blockquote {
 }
 
 .spotify-set-line {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1525,6 +1531,15 @@ blockquote {
   max-width: 800px;
   margin: 1.5rem auto 0;
   padding: 0 1rem;
+}
+
+/* The rule above the line, inset like the padding so it matches the width of the set it closes. */
+.spotify-set-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 1rem;
+  right: 1rem;
   border-top: 1px solid rgba(var(--c-base-rgb), 0.1);
 }
 
