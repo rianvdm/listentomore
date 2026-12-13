@@ -1530,7 +1530,8 @@ blockquote {
   gap: 1rem;
   max-width: 800px;
   margin: 1.5rem auto 0;
-  padding: 0 1rem;
+  /* 1px on top keeps the rule outside the logo's 11px clear space. */
+  padding: 1px 1rem 0;
 }
 
 /* The rule above the line, inset like the padding so it matches the width of the set it closes. */
