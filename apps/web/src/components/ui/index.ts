@@ -9,4 +9,5 @@ export { LoadingSpinner } from './LoadingSpinner';
 export { NotFoundPage } from './NotFoundPage';
 export { SignInCTA } from './SignInCTA';
 export { SignInGate } from './SignInGate';
+export { SpotifyListenLink, SpotifyLogo, SpotifySetLine } from './SpotifyAttribution';
 export { TrackCard } from './TrackCard';

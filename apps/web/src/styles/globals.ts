@@ -1482,6 +1482,75 @@ blockquote {
     font-size: 18px;
   }
 }
+
+/* Spotify attribution. Keep this block last: img.spotify-art must win over the
+   .image-text-wrapper img, .track-item-image img, and .track-image:hover rules above. */
+.spotify-logo {
+  display: inline-block;
+  line-height: 0;
+  margin: 11px 0;
+}
+
+.spotify-logo img {
+  width: 78px;
+  height: auto;
+  border-radius: 0;
+  max-width: none;
+}
+
+.spotify-logo-dark {
+  display: none;
+}
+
+[data-theme='dark'] .spotify-logo-light {
+  display: none;
+}
+
+[data-theme='dark'] .spotify-logo-dark {
+  display: inline;
+}
+
+.spotify-set-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  max-width: 800px;
+  margin: 1.5rem auto 0;
+  padding: 0 1rem;
+  border-top: 1px solid rgba(var(--c-base-rgb), 0.1);
+}
+
+.spotify-set-line[hidden] {
+  display: none;
+}
+
+@media (max-width: 500px) {
+  .spotify-set-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+}
+
+img.spotify-art {
+  border-radius: 8px;
+  transition: none;
+}
+
+img.spotify-art:hover {
+  transform: none;
+}
+
+@media (max-width: 768px) {
+  img.spotify-art {
+    border-radius: 4px;
+  }
+}
+
+img.spotify-art--small {
+  border-radius: 4px;
+}
 `;
 
 export default globalStyles;

@@ -1,0 +1,16 @@
+// ABOUTME: One source for the wording and URLs of links to Spotify, shared by components and client scripts.
+// ABOUTME: Spotify's guidelines permit only these link labels; see docs/superpowers/specs/2026-12-11-spotify-attribution-design.md.
+
+// For a link to one album, artist, or track.
+export const SPOTIFY_LISTEN_LABEL = 'LISTEN ON SPOTIFY ↗';
+
+// For the link that closes a set of Spotify content.
+export const SPOTIFY_OPEN_LABEL = 'OPEN SPOTIFY ↗';
+
+export const SPOTIFY_HOME_URL = 'https://open.spotify.com/';
+
+// A Spotify search for the query, encoded as a single path segment; a blank query opens Spotify's home page.
+export function spotifySearchUrl(query: string): string {
+  const trimmed = query.trim();
+  return trimmed ? `${SPOTIFY_HOME_URL}search/${encodeURIComponent(trimmed)}` : SPOTIFY_HOME_URL;
+}

@@ -196,6 +196,13 @@ Mount in the directory's `index.ts` via `app.route('/path', myRoutes)`.
 - Pass `internalToken` to Layout for pages that use internal APIs
 - Do not expose secrets or session tokens to the browser
 
+## Spotify Attribution
+
+- Any surface that displays Spotify art or Spotify-supplied text needs `SpotifyLogo` beside it (detail pages) or a `SpotifySetLine` after it (sets), both from `components/ui`. A Spotify ID used only for an internal link doesn't count.
+- Links to Spotify use `SPOTIFY_LISTEN_LABEL` (one album, artist, or track) or `SPOTIFY_OPEN_LABEL` (closing a set) from `utils/spotify-attribution.ts`, with `target="_blank" rel="noopener noreferrer"`.
+- Spotify artwork images carry class `spotify-art` (add `spotify-art--small` for thumbnails).
+- Never Spotify green, never a Spotify logo on Last.fm content or in the header or footer. Reasons: `docs/superpowers/specs/2026-12-11-spotify-attribution-design.md`.
+
 ## Releases
 
 GitHub releases follow Rian's side-project release notes contract: `~/git/product-ai/05-personal/side-projects/release-notes-contract.md`. Read it before drafting.
