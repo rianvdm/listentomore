@@ -1,8 +1,7 @@
 // Shared client-side JavaScript utilities
 // These are exported as strings to be included in inline <script> tags
-// Note: Markdown parsing is handled by the 'marked' library loaded via CDN in Layout.tsx
+// Note: the browser never parses Markdown. AI summaries arrive as HTML the server rendered and sanitised.
 
-import { FALLBACK_RESPONSE_PATTERN } from '@listentomore/ai';
 import { AI_SUMMARY_LABEL_HTML } from '../components/ui/AiSummaryLabel';
 import { jsonForInlineScript } from './inline-script';
 
@@ -149,17 +148,12 @@ export const clientUtilsScript = enrichLinksScript + enrichAlbumMentionsScript;
 /**
  * Client helpers for AI content a page fetches after load (a signed-in visitor on a cache miss).
  * aiSummaryLabel is the "AI-written summary" label when public summaries are on and '' when they're
- * off, so the flag's rollback restores the unlabelled page. isAiFallback tests a reply against the
- * shared FALLBACK_RESPONSE_PATTERN, flags included, so a fallback is never labelled as a summary.
+ * off, so the flag's rollback restores the unlabelled page. A fallback reply never reaches the label:
+ * the server sends null HTML for it.
  */
 export function aiContentClientScript(publicSummaries: boolean): string {
   return `
 window.__PUBLIC_SUMMARIES__ = ${publicSummaries === true};
 var aiSummaryLabel = window.__PUBLIC_SUMMARIES__ ? ${jsonForInlineScript(AI_SUMMARY_LABEL_HTML)} : '';
-var aiFallbackPattern = new RegExp(${jsonForInlineScript(FALLBACK_RESPONSE_PATTERN.source)}, ${jsonForInlineScript(FALLBACK_RESPONSE_PATTERN.flags)});
-
-function isAiFallback(text) {
-  return aiFallbackPattern.test(String(text || '').trim());
-}
 `;
 }

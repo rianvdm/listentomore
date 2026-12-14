@@ -7,6 +7,7 @@ import type { InternalAppContext } from '../../types';
 import { requireSessionAuth } from '../../middleware/require-session-auth';
 import { recordEntityPage } from './entity-pages';
 import { resolveSpotifyAlbum } from './spotify-lookup';
+import { renderSummaryHtml } from '../../utils/public-summaries';
 
 const app = new Hono<InternalAppContext>();
 
@@ -25,7 +26,8 @@ app.get('/album-summary', requireSessionAuth, async (c) => {
       type: 'album',
       path: `/album/${spotifyId}`,
     });
-    return c.json({ data: result });
+    // The page inserts html as-is; data.content stays Markdown and must never be inserted.
+    return c.json({ data: result, html: renderSummaryHtml(result.content) });
   } catch (error) {
     console.error('Internal album summary error:', error);
     return c.json({ error: 'Failed to generate album summary' }, 500);
@@ -42,7 +44,7 @@ app.get('/album-recommendations', requireSessionAuth, async (c) => {
   try {
     const ai = c.get('ai');
     const result = await ai.getAlbumRecommendations(artist, name);
-    return c.json({ data: result });
+    return c.json({ data: result, html: renderSummaryHtml(result.content) });
   } catch (error) {
     console.error('Internal album recommendations error:', error);
     return c.json({ error: 'Failed to generate album recommendations' }, 500);

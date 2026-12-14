@@ -44,7 +44,7 @@ function createServices() {
     ai: {
       getAlbumDetail: vi.fn().mockResolvedValue({ content: 'summary' }),
       getAlbumRecommendations: vi.fn().mockResolvedValue({ content: 'recs' }),
-      getArtistSummary: vi.fn().mockResolvedValue({ text: 'artist summary' }),
+      getArtistSummary: vi.fn().mockResolvedValue({ summary: 'artist summary' }),
     },
   };
 }
@@ -78,7 +78,7 @@ describe('internal AI routes resolve Spotify IDs server-side', () => {
       const res = await app.request(`/api/internal/album-summary?spotifyId=${ALBUM_ID}`, SIGNED_IN);
 
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ data: { content: 'summary' } });
+      expect(await res.json()).toEqual({ data: { content: 'summary' }, html: '<p>summary</p>\n' });
       expect(services.spotify.getAlbum).toHaveBeenCalledWith(ALBUM_ID);
       expect(services.ai.getAlbumDetail).toHaveBeenCalledWith(album.artist, album.name, 2026);
     });
@@ -149,7 +149,7 @@ describe('internal AI routes resolve Spotify IDs server-side', () => {
       const res = await app.request(`/api/internal/album-recommendations?spotifyId=${ALBUM_ID}`, SIGNED_IN);
 
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ data: { content: 'recs' } });
+      expect(await res.json()).toEqual({ data: { content: 'recs' }, html: '<p>recs</p>\n' });
       expect(services.ai.getAlbumRecommendations).toHaveBeenCalledWith(album.artist, album.name);
     });
 
@@ -166,7 +166,7 @@ describe('internal AI routes resolve Spotify IDs server-side', () => {
       const res = await app.request(`/api/internal/artist-summary?spotifyId=${ARTIST_ID}`, SIGNED_IN);
 
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ data: { text: 'artist summary' } });
+      expect(await res.json()).toEqual({ data: { summary: 'artist summary' }, html: '<p>artist summary</p>\n' });
       expect(services.spotify.getArtist).toHaveBeenCalledWith(ARTIST_ID);
       expect(services.ai.getArtistSummary).toHaveBeenCalledWith(artist.name);
     });

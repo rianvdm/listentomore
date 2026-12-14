@@ -8,6 +8,7 @@ import { requireSessionAuth } from '../../middleware/require-session-auth';
 import { getCurrentUser } from '../../middleware/session';
 import { recordEntityPage } from './entity-pages';
 import { resolveSpotifyArtist } from './spotify-lookup';
+import { renderSummaryHtml } from '../../utils/public-summaries';
 
 const app = new Hono<InternalAppContext>();
 
@@ -27,7 +28,7 @@ app.get('/artist-summary', requireSessionAuth, async (c) => {
       type: 'artist',
       path: `/artist/${spotifyId}`,
     });
-    return c.json({ data: result });
+    return c.json({ data: result, html: renderSummaryHtml(result.summary) });
   } catch (error) {
     console.error('Internal artist summary error:', error);
     return c.json({ error: 'Failed to generate artist summary' }, 500);

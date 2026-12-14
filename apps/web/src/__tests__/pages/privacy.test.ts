@@ -30,8 +30,13 @@ describe('PrivacyPage', () => {
   });
 
   it('shows the new effective date', () => {
-    expect(PRIVACY_EFFECTIVE_DATE).toBe('November 16, 2026');
+    expect(PRIVACY_EFFECTIVE_DATE).toBe('December 14, 2026');
     expect(html).toContain(PRIVACY_EFFECTIVE_DATE);
+  });
+
+  it('names no script host, because the site loads no third-party script', () => {
+    expect(html).not.toContain('jsDelivr');
+    expect(text).not.toContain('Markdown renderer');
   });
 
   it('names what sign-in stores', () => {

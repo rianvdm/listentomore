@@ -114,16 +114,14 @@ export function GenreDetailPage({
             })
             .then(function(data) {
               if (data.error) throw new Error(data.error);
-              var summary = data.data;
-              var content = summary.content || summary.text || '';
-
-              // The model's "no information" reply is not a summary, so it gets no label
-              if (isAiFallback(content)) {
+              // data.html is the summary rendered and sanitised by the server. It is null for an empty
+              // or "no information" reply, which is not a summary and gets no label.
+              if (!data.html) {
                 document.getElementById('genre-summary').innerHTML = '<p class="text-muted">Summary not available for this genre.</p>';
                 return;
               }
 
-              var html = aiSummaryLabel + marked.parse(content);
+              var html = aiSummaryLabel + data.html;
 
               document.getElementById('genre-summary').innerHTML = html;
 

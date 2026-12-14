@@ -262,13 +262,13 @@ export function AlbumDetailPage({
               })
               .then(function(data) {
                 if (data.error) throw new Error(data.error);
-                var summary = data.data;
-                // The model's "no information" reply is not a summary, so it gets no label
-                if (isAiFallback(summary.content)) {
+                // data.html is the summary rendered and sanitised by the server. It is null for an empty
+                // or "no information" reply, which is not a summary and gets no label.
+                if (!data.html) {
                   document.getElementById('ai-summary').innerHTML = '<p class="text-muted">AI summary not available for this album.</p>';
                   return;
                 }
-                var html = aiSummaryLabel + '<div>' + marked.parse(summary.content) + '</div>';
+                var html = aiSummaryLabel + '<div>' + data.html + '</div>';
                 document.getElementById('ai-summary').innerHTML = html;
               })
               .catch(function(e) {
@@ -285,15 +285,14 @@ export function AlbumDetailPage({
               })
               .then(function(data) {
                 if (data.error) throw new Error(data.error);
-                var recommendations = data.data;
-                // The model's "no information" reply, in any case
-                if (isAiFallback(recommendations.content)) {
+                // Rendered and sanitised by the server; null for an empty or "no information" reply
+                if (!data.html) {
                   document.getElementById('album-recommendations').innerHTML = '<h3>Album Recommendations</h3><p class="text-muted">Recommendations not available for this album.</p>';
                   return;
                 }
                 var html = '<h3>Album Recommendations</h3>';
                 html += aiSummaryLabel;
-                html += '<div>' + marked.parse(recommendations.content) + '</div>';
+                html += '<div>' + data.html + '</div>';
                 document.getElementById('album-recommendations').innerHTML = html;
                 // Enrich links: search links -> direct Spotify ID links
                 enrichLinks('album-recommendations');

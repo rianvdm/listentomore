@@ -3,6 +3,7 @@
 import { Hono } from 'hono';
 import type { InternalAppContext } from '../../types';
 import { requireSessionAuth } from '../../middleware/require-session-auth';
+import { renderSummaryHtml } from '../../utils/public-summaries';
 
 const app = new Hono<InternalAppContext>();
 
@@ -17,7 +18,7 @@ app.get('/genre-summary', requireSessionAuth, async (c) => {
   try {
     const ai = c.get('ai');
     const result = await ai.getGenreSummary(name);
-    return c.json({ data: result });
+    return c.json({ data: result, html: renderSummaryHtml(result.content) });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     console.error(`Internal genre summary error for "${name}":`, errorMessage);

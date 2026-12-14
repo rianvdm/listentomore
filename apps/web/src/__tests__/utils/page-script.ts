@@ -33,8 +33,8 @@ function pageScript(pageHtml: string, marker: string): string {
 }
 
 /**
- * Executes the page script with stubbed window, document, internalFetch and marked, then waits for
- * its fetch chains to settle. marked.parse wraps text in <p> so tests can find the rendered summary.
+ * Executes the page script with stubbed window, document and internalFetch, then waits for its fetch
+ * chains to settle. There is no Markdown parser: the server sends summaries as rendered HTML.
  */
 export async function runPageScript(
   pageHtml: string,
@@ -74,14 +74,12 @@ export async function runPageScript(
   };
 
   const window = { __IS_AUTHENTICATED__: authenticated } as Record<string, unknown>;
-  const marked = { parse: (text: string) => `<p>${text}</p>` };
   const quietConsole = { log: () => {}, error: () => {}, warn: () => {} };
 
-  new Function('window', 'document', 'internalFetch', 'marked', 'console', pageScript(pageHtml, marker))(
+  new Function('window', 'document', 'internalFetch', 'console', pageScript(pageHtml, marker))(
     window,
     document,
     internalFetch,
-    marked,
     quietConsole,
   );
 

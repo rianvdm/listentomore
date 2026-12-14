@@ -329,16 +329,15 @@ export function ArtistDetailPage({
               })
               .then(function(data) {
                 if (data.error) throw new Error(data.error);
-                var summary = data.data;
-                var text = summary.text || summary.summary || '';
-                // The model's "no information" reply is not a summary, so it gets no label
-                if (isAiFallback(text)) {
+                // data.html is the summary rendered and sanitised by the server. It is null for an empty
+                // or "no information" reply, which is not a summary and gets no label.
+                if (!data.html) {
                   document.getElementById('ai-summary').innerHTML = '<p class="text-muted">AI summary not available for this artist.</p>';
                   return;
                 }
                 var html = '<p style="margin-top:1.5em;margin-bottom:0.2em"><strong>Overview:</strong></p>';
                 html += aiSummaryLabel;
-                html += '<div>' + marked.parse(text) + '</div>';
+                html += '<div>' + data.html + '</div>';
 
                 document.getElementById('ai-summary').innerHTML = html;
 

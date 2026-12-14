@@ -166,8 +166,13 @@ describe('Genre page public cached summary', () => {
   });
 
   describe('client script', () => {
-    const FETCHED = { data: { content: 'Shoegaze is **loud and dreamy**.' } };
-    const FALLBACK = { data: { content: 'There is no information available about this genre.' } };
+    const FETCHED = {
+      data: { content: 'Shoegaze is **loud and dreamy**.' },
+      html: '<p>Shoegaze is <strong>loud and dreamy</strong>.</p>',
+    };
+    const FALLBACK = { data: { content: 'There is no information available about this genre.' }, html: null };
+    // What the route can never send (it sanitises), used to prove the page ignores the Markdown field.
+    const HOSTILE_MARKDOWN = { data: { content: '<img src=x onerror=alert(1)>' }, html: '<p>Safe summary.</p>' };
 
     async function runScript(env: Record<string, string>, reply?: unknown) {
       const html = await (await requestGenre('shoegaze', env)).text();
@@ -197,6 +202,20 @@ describe('Genre page public cached summary', () => {
       beforeEach(() => {
         currentUser = SIGNED_IN_USER;
         ai.getCachedGenreSummary.mockResolvedValue(null);
+      });
+
+      it('inserts the HTML the server rendered and never parses the Markdown itself', async () => {
+        const run = await runScript(FLAG_ON, HOSTILE_MARKDOWN);
+
+        expect(run.html('genre-summary')).toContain('<p>Safe summary.</p>');
+        expect(run.html('genre-summary')).not.toContain('<img');
+      });
+
+      it('loads no Markdown parser in the browser', async () => {
+        const html = await (await requestGenre('shoegaze', FLAG_ON)).text();
+
+        expect(html).not.toContain('marked');
+        expect(html).not.toContain('cdn.jsdelivr.net');
       });
 
       it('labels the fetched summary when the flag is on', async () => {

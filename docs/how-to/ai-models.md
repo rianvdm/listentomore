@@ -258,7 +258,8 @@ app.get('/my-new-task', async (c) => {
   try {
     const ai = c.get('ai');
     const result = await ai.getMyNewTask(input);
-    return c.json({ data: result });
+    // The model's Markdown becomes HTML here, through the sanitiser. The browser never parses it.
+    return c.json({ data: result, html: renderSummaryHtml(result.content) });
   } catch (error) {
     console.error('my-new-task error:', error);
     return c.json({ error: 'Failed to generate' }, 500);
@@ -276,11 +277,12 @@ app.get('/my-new-task', async (c) => {
   internalFetch('/api/internal/my-new-task?input=' + encodeURIComponent(input))
     .then(r => r.json())
     .then(result => {
-      if (result.error) {
+      // result.html is null for an empty or "no information" reply
+      if (result.error || !result.html) {
         document.getElementById('my-new-task').innerHTML = '<p class="text-muted">Unavailable.</p>';
         return;
       }
-      document.getElementById('my-new-task').innerHTML = marked.parse(result.data.content);
+      document.getElementById('my-new-task').innerHTML = result.html;
     })
     .catch(() => {
       document.getElementById('my-new-task').innerHTML = '<p class="text-muted">Failed to load.</p>';
@@ -291,7 +293,7 @@ app.get('/my-new-task', async (c) => {
 **Remember:**
 - Pass `internalToken` to Layout for pages using internal APIs
 - Use `internalFetch()` (not `fetch()`) for `/api/internal/*` calls
-- AI results use markdown; use `marked.parse()` client-side
+- AI results are Markdown. Render them on the server with `renderSummaryHtml` (`apps/web/src/utils/public-summaries.ts`) and send the HTML; never insert `result.data.content` into the page, and don't load a Markdown parser in the browser
 
 ---
 
