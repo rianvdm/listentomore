@@ -30,7 +30,7 @@ const INSIDE_WRAPPER = String.raw`(?:(?!<\/div>)[\s\S])*?`;
 const LOGO_UNDER_COVER = new RegExp(
   `<div class="detail-cover">${INSIDE_WRAPPER}<img[^>]*class="spotify-art"${INSIDE_WRAPPER}class="spotify-logo"${INSIDE_WRAPPER}<\\/div>`,
 );
-const ALBUM_LINK = '<a href="https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE" target="_blank" rel="noopener noreferrer">LISTEN ON SPOTIFY ↗</a>';
+const ALBUM_LINK = '<a href="https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE" target="_blank" rel="noopener noreferrer">Listen on Spotify ↗</a>';
 // The markup, not the bare class name: Layout inlines the stylesheet, which names .spotify-logo on every page.
 const LOGO_MARKUP = 'class="spotify-logo"';
 
@@ -50,7 +50,7 @@ describe('Album detail page Spotify attribution', () => {
   it('album page words the server-rendered Spotify link as Spotify requires', () => {
     const html = albumHtml();
     expect(html).toMatch(
-      /id="streaming-links">\s*<a href="https:\/\/open\.spotify\.com\/album\/6dVIqQ8qmQ5GBnJ9shOYGE" target="_blank" rel="noopener noreferrer">LISTEN ON SPOTIFY ↗<\/a>/,
+      /id="streaming-links">\s*<a href="https:\/\/open\.spotify\.com\/album\/6dVIqQ8qmQ5GBnJ9shOYGE" target="_blank" rel="noopener noreferrer">Listen on Spotify ↗<\/a>/,
     );
     expect(html).not.toMatch(/>\s*Spotify ↗/);
   });
@@ -87,7 +87,7 @@ describe('Artist detail page Spotify attribution', () => {
   it('artist page links to the artist on Spotify after the popular albums', () => {
     const html = artistHtml();
     const link =
-      '<p><a href="https://open.spotify.com/artist/4Z8W4fKeB5YxbusRsdQVPb" target="_blank" rel="noopener noreferrer">LISTEN ON SPOTIFY ↗</a></p>';
+      '<p><a href="https://open.spotify.com/artist/4Z8W4fKeB5YxbusRsdQVPb" target="_blank" rel="noopener noreferrer">Listen on Spotify ↗</a></p>';
     const linkAt = html.indexOf(link);
 
     expect(linkAt).toBeGreaterThan(html.indexOf('id="popular-albums"'));

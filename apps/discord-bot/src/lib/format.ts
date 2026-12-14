@@ -33,7 +33,7 @@ export function genreUrl(genre: string): string {
  * Link to one album or track on Spotify, worded as Spotify's guidelines require
  */
 export function spotifyListenLink(url: string): string {
-  return `[LISTEN ON SPOTIFY](${url})`;
+  return `[Listen on Spotify](${url})`;
 }
 
 /**

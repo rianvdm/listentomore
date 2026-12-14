@@ -89,10 +89,10 @@ describe('home page Spotify links', () => {
     ['anonymous', false],
     ['signed-in', true],
   ] as const) {
-    it(`labels each album's Spotify link LISTEN ON SPOTIFY for an ${name} visitor`, async () => {
+    it(`labels each album's Spotify link Listen on Spotify for an ${name} visitor`, async () => {
       const html = await homePage(signedIn);
       if (signedIn) expect(html).toContain('id="user-menu-toggle"');
-      expect(html).toContain('LISTEN ON SPOTIFY ↗</a>');
+      expect(html).toContain('Listen on Spotify ↗</a>');
       expect(html).not.toMatch(/>Spotify ↗<\/a>/);
     });
   }
