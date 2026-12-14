@@ -5,7 +5,9 @@ import type { Context } from 'hono';
 import { Layout } from '../../components/layout';
 import { UserProfileNav } from '../../components/layout/UserProfileNav';
 import { UserProfileHeader } from '../../components/layout/UserProfileHeader';
+import { SpotifySetLine } from '../../components/ui';
 import { enrichLinksScript } from '../../utils/client-scripts';
+import { SPOTIFY_HOME_URL, SPOTIFY_LISTEN_LABEL } from '../../utils/spotify-attribution';
 import type { Database, User } from '@listentomore/db';
 import type { TopArtist, LovedTrack } from '@listentomore/lastfm';
 
@@ -72,31 +74,35 @@ export function UserLikesPage({
           </p>
 
           {hasLovedTracks ? (
-            <div id="loved-tracks" class="track-list">
-              {lovedTracks.map((track, index) => (
-                <div key={`${track.artist}-${track.title}`} class="track-item" data-index={index}>
-                  <div class="track-item-image" id={`loved-image-${index}`}>
-                    {track.image ? (
-                      <img src={track.image} alt={`${track.title} by ${track.artist}`} loading="lazy" onerror="this.onerror=null;this.src='https://file.elezea.com/noun-no-image.png'" />
-                    ) : (
-                      <div class="placeholder-image">
-                        <span class="spinner">↻</span>
-                      </div>
-                    )}
+            <>
+              <div id="loved-tracks" class="track-list">
+                {lovedTracks.map((track, index) => (
+                  <div key={`${track.artist}-${track.title}`} class="track-item" data-index={index}>
+                    <div class="track-item-image" id={`loved-image-${index}`}>
+                      {track.image ? (
+                        <img src={track.image} alt={`${track.title} by ${track.artist}`} loading="lazy" onerror="this.onerror=null;this.src='https://file.elezea.com/noun-no-image.png'" />
+                      ) : (
+                        <div class="placeholder-image">
+                          <span class="spinner">↻</span>
+                        </div>
+                      )}
+                    </div>
+                    <div class="track-item-content">
+                      <p>
+                        <strong>{track.title}</strong> by{' '}
+                        <a href={`/artist?q=${encodeURIComponent(track.artist)}`}>{track.artist}</a>
+                        <span id={`loved-links-${index}`} class="track-links"></span>
+                      </p>
+                      <p id={`loved-sentence-${index}`} class="text-muted">
+                        <span class="loading-inline">Loading...</span>
+                      </p>
+                    </div>
                   </div>
-                  <div class="track-item-content">
-                    <p>
-                      <strong>{track.title}</strong> by{' '}
-                      <a href={`/artist?q=${encodeURIComponent(track.artist)}`}>{track.artist}</a>
-                      <span id={`loved-links-${index}`} class="track-links"></span>
-                    </p>
-                    <p id={`loved-sentence-${index}`} class="text-muted">
-                      <span class="loading-inline">Loading...</span>
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+              {/* Closes the set of Spotify track art; the script reveals it once a track's art or link lands */}
+              <SpotifySetLine id="loved-spotify-set-line" href={SPOTIFY_HOME_URL} hidden />
+            </>
           ) : (
             <p class="text-center text-muted">
               No loved tracks found.{' '}
@@ -113,12 +119,16 @@ export function UserLikesPage({
             <strong>Based on {username}'s recent listening</strong>
           </p>
           {hasTopArtists ? (
-            <div id="recommended-artists">
-              <div class="loading-container">
-                <span class="spinner">↻</span>
-                <span class="loading-text">Finding recommendations...</span>
+            <>
+              <div id="recommended-artists">
+                <div class="loading-container">
+                  <span class="spinner">↻</span>
+                  <span class="loading-text">Finding recommendations...</span>
+                </div>
               </div>
-            </div>
+              {/* Closes the set of Spotify artist images; the script reveals it only when one renders */}
+              <SpotifySetLine id="recommended-spotify-set-line" href={SPOTIFY_HOME_URL} hidden />
+            </>
           ) : (
             <p class="text-center text-muted">
               We need more listening data to generate recommendations.{' '}
@@ -138,6 +148,11 @@ export function UserLikesPage({
         (function() {
           var username = ${JSON.stringify(username)};
           var lovedTracks = ${JSON.stringify(lovedTracks)};
+
+          function showSetLine(id) {
+            var setLine = document.getElementById(id);
+            if (setLine) setLine.hidden = false;
+          }
 
           // Enrich artist links with Spotify IDs
           enrichLinks('loved-tracks');
@@ -161,7 +176,8 @@ export function UserLikesPage({
                 if (el) el.textContent = '';
               });
 
-            // Fetch Spotify track data for image and streaming link
+            // Fetch Spotify track data for image and streaming link. Only Spotify art reveals the set line: a link
+            // alone leaves the Last.fm art in place.
             internalFetch('/api/internal/search?q=' + encodeURIComponent(track.artist + ' ' + track.title) + '&type=track')
               .then(function(r) { return r.json(); })
               .then(function(data) {
@@ -172,7 +188,8 @@ export function UserLikesPage({
                   if (spotifyTrack.image) {
                     var imgEl = document.getElementById('loved-image-' + index);
                     if (imgEl) {
-                      imgEl.innerHTML = '<img src="' + spotifyTrack.image + '" alt="' + track.title + ' by ' + track.artist + '" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
+                      imgEl.innerHTML = '<img src="' + spotifyTrack.image + '" alt="' + track.title + ' by ' + track.artist + '" class="spotify-art" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
+                      showSetLine('loved-spotify-set-line');
                     }
                   }
 
@@ -180,7 +197,7 @@ export function UserLikesPage({
                   if (spotifyTrack.url) {
                     var linksEl = document.getElementById('loved-links-' + index);
                     if (linksEl) {
-                      linksEl.innerHTML = ' \\u2022 <a href="' + spotifyTrack.url + '" target="_blank" rel="noopener noreferrer">Listen \\u2197</a>';
+                      linksEl.innerHTML = ' \\u2022 <a href="' + spotifyTrack.url + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
                     }
                   }
                 }
@@ -204,12 +221,14 @@ export function UserLikesPage({
               }
 
               var html = '<div class="track-grid">';
+              var hasSpotifyImage = false;
               result.data.forEach(function(artist) {
                 var href = artist.id ? '/artist/' + artist.id : '/artist?q=' + encodeURIComponent(artist.name);
                 html += '<a href="' + href + '">';
                 html += '<div class="track">';
                 if (artist.image) {
-                  html += '<img src="' + artist.image + '" alt="' + artist.name + '" class="track-image" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
+                  hasSpotifyImage = true;
+                  html += '<img src="' + artist.image + '" alt="' + artist.name + '" class="track-image spotify-art" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
                 }
                 html += '<div class="track-content">';
                 html += '<p class="track-artist">' + artist.name + '</p>';
@@ -220,6 +239,7 @@ export function UserLikesPage({
               });
               html += '</div>';
               container.innerHTML = html;
+              if (hasSpotifyImage) showSetLine('recommended-spotify-set-line');
             })
             .catch(function(err) {
               console.error('Failed to load recommendations:', err);

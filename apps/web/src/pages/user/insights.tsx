@@ -1,10 +1,12 @@
 // ABOUTME: User insights page at /u/:username/insights: the week note (owner) or visitor line, and album picks.
-// ABOUTME: The client script renders the summary as text only; no response HTML is parsed.
+// ABOUTME: The client script renders the summary as text only, parsing no response HTML; picks with Spotify art get a set line.
 
 import type { Context } from 'hono';
 import { Layout } from '../../components/layout';
 import { UserProfileNav } from '../../components/layout/UserProfileNav';
 import { UserProfileHeader } from '../../components/layout/UserProfileHeader';
+import { SpotifySetLine } from '../../components/ui';
+import { SPOTIFY_HOME_URL } from '../../utils/spotify-attribution';
 import type { Database, User } from '@listentomore/db';
 
 interface UserInsightsPageProps {
@@ -77,6 +79,8 @@ export function UserInsightsPage({
               <span class="loading-text">Finding recommendations...</span>
             </div>
           </div>
+          {/* Closes the set of picks; the script reveals it only when a pick shows Spotify album art */}
+          <SpotifySetLine id="insights-spotify-set-line" href={SPOTIFY_HOME_URL} hidden />
         </section>
       </main>
 
@@ -87,10 +91,12 @@ export function UserInsightsPage({
           var username = ${JSON.stringify(username)};
           var isOwner = ${isOwner};
           var loadingText = ${JSON.stringify(loadingText)};
+          // Spotify allows at most 20 items in one set of its content. The model is asked for 4 picks but can return more.
+          var MAX_PICKS = 20;
           var refreshCooldown = 0;
           var refreshInterval = null;
-          // Bumped by each load. Summary callbacks from an earlier load are ignored, so after a Refresh only the
-          // newest load can show or hide the note.
+          // Bumped by each load. Summary and picks callbacks from an earlier load are ignored, so after a Refresh
+          // only the newest load can show or hide the note, the picks, and their set line.
           var loadGeneration = 0;
 
           function escapeHtml(str) {
@@ -115,6 +121,12 @@ export function UserInsightsPage({
             }
             summaryEl.textContent = '';
             summaryEl.appendChild(p);
+          }
+
+          // The picks' Spotify set line shows only while picks with Spotify album art are on screen.
+          function setPicksSetLineHidden(hidden) {
+            var setLine = document.getElementById('insights-spotify-set-line');
+            if (setLine) setLine.hidden = hidden;
           }
 
           function hideWeekDetails() {
@@ -173,6 +185,7 @@ export function UserInsightsPage({
             // Show loading states
             showSummaryText(loadingText, 'text-muted', 'loading-inline');
             hideWeekDetails();
+            setPicksSetLineHidden(true);
             document.getElementById('insights-recommendations').innerHTML =
               '<div class="loading-container"><span class="spinner">↻</span><span class="loading-text">Finding recommendations...</span></div>';
 
@@ -183,6 +196,7 @@ export function UserInsightsPage({
                 if (generation !== loadGeneration) return;
                 if (data.sparse) {
                   showSummaryText(data.message, 'text-muted fun-message');
+                  setPicksSetLineHidden(true);
                   document.getElementById('insights-recommendations').innerHTML =
                     '<p class="text-muted text-center">Listen to more music to unlock personalized recommendations!</p>';
                   return;
@@ -206,10 +220,12 @@ export function UserInsightsPage({
             internalFetch('/api/internal/user-insights-recommendations?username=' + encodeURIComponent(username) + refreshParam)
               .then(function(r) { return r.json(); })
               .then(function(data) {
+                if (generation !== loadGeneration) return;
                 var recsEl = document.getElementById('insights-recommendations');
                 if (!recsEl) return;
 
                 if (data.sparse || !data.data || data.data.length === 0) {
+                  setPicksSetLineHidden(true);
                   // Don't show anything if sparse - summary handles the message
                   if (!data.sparse) {
                     recsEl.innerHTML =
@@ -221,7 +237,9 @@ export function UserInsightsPage({
                 renderAlbumCards(data.data);
               })
               .catch(function(err) {
+                if (generation !== loadGeneration) return;
                 console.error('Insights recommendations error:', err);
+                setPicksSetLineHidden(true);
                 var el = document.getElementById('insights-recommendations');
                 if (el) {
                   el.innerHTML =
@@ -235,6 +253,7 @@ export function UserInsightsPage({
             var container = document.getElementById('insights-recommendations');
             if (!container) return;
 
+            albums = albums.slice(0, MAX_PICKS);
             var html = '<div class="album-cards">';
             albums.forEach(function(album) {
               var albumHref = album.spotifyId
@@ -247,7 +266,7 @@ export function UserInsightsPage({
               html += '<div class="album-card">';
               html += '<a href="' + albumHref + '" class="album-card-image-link">';
               if (album.albumArt) {
-                html += '<img src="' + album.albumArt + '" alt="' + escapeHtml(album.albumName) + '" class="album-card-image" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
+                html += '<img src="' + album.albumArt + '" alt="' + escapeHtml(album.albumName) + '" class="album-card-image spotify-art spotify-art--small" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
               } else {
                 html += '<div class="album-card-image placeholder-image"></div>';
               }
@@ -260,6 +279,7 @@ export function UserInsightsPage({
             });
             html += '</div>';
             container.innerHTML = html;
+            setPicksSetLineHidden(!albums.some(function(album) { return album.albumArt; }));
           }
 
           // Start cooldown timer display

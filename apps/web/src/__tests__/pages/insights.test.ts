@@ -1,5 +1,5 @@
 // ABOUTME: Tests for the insights page: the server-rendered week heading, refresh button and placeholders.
-// ABOUTME: Also runs the page's client script against a stub DOM to check how it renders the summary.
+// ABOUTME: Also runs the page's client script against a stub DOM to check the summary and the album picks' Spotify set line.
 
 import { describe, it, expect } from 'vitest';
 import { UserInsightsPage } from '../../pages/user/insights';
@@ -122,6 +122,7 @@ const settle = async (): Promise<void> => {
 async function runScript(
   pageHtml: string,
   summary: StubResponse,
+  recommendations: StubResponse = { data: [] },
 ): Promise<ScriptRun> {
   const fetches: string[] = [];
   const innerHtmlWrites: string[] = [];
@@ -150,7 +151,7 @@ async function runScript(
 
   const responses: Record<string, StubResponse> = {
     '/api/internal/user-insights-summary': summary,
-    '/api/internal/user-insights-recommendations': { data: [] },
+    '/api/internal/user-insights-recommendations': recommendations,
     '/api/internal/user-insights-cooldown': { canRefresh: true, cooldownSeconds: 0 },
   };
   const calls = new Map<string, number>();
@@ -382,5 +383,104 @@ describe('insights client script', () => {
       '/api/internal/user-insights-recommendations',
       '/api/internal/user-insights-summary',
     ]);
+  });
+});
+
+describe('insights album picks Spotify attribution', () => {
+  const owner = renderPage(true);
+  const SET_LINE = 'insights-spotify-set-line';
+  const pick = (albumArt: string | null) => ({
+    albumName: 'Dummy',
+    artistName: 'Portishead',
+    spotifyId: 'a1',
+    artistSpotifyId: 'r1',
+    albumArt,
+    reason: 'Because you played Tricky.',
+  });
+  const withArt = { data: [pick('https://i.scdn.co/image/a'), pick(null)] };
+
+  it('renders the picks set line hidden', () => {
+    const match = owner.match(new RegExp(`(<div[^>]*\\bid="${SET_LINE}"[^>]*>)([\\s\\S]*?)</div>`));
+    expect(match).not.toBeNull();
+    expect(match![1]).toMatch(/\shidden(?:[\s=>])/);
+    expect(match![2]).toContain('href="https://open.spotify.com/"');
+  });
+
+  it('shows the picks set line when a pick has Spotify art', async () => {
+    const run = await runScript(owner, { data: week }, withArt);
+    expect(run.element(SET_LINE).hidden).toBe(false);
+  });
+
+  it('keeps the picks set line hidden when no pick has art', async () => {
+    const run = await runScript(owner, { data: week }, { data: [pick(null), pick(null)] });
+    expect(run.element(SET_LINE).hidden).toBe(true);
+  });
+
+  for (const [name, answer] of [
+    ['returns nothing', (picks: Deferred) => picks.resolve({ data: [] })],
+    ['fails', (picks: Deferred) => picks.reject(new SyntaxError('Unexpected token'))],
+  ] as const) {
+    it(`hides the picks set line again while a refresh runs and when it ${name}`, async () => {
+      const refreshedPicks = deferred();
+      const run = await runScript(owner, { data: week }, (call: number) => (call === 0 ? withArt : refreshedPicks));
+      expect(run.element(SET_LINE).hidden).toBe(false);
+      run.element('refresh-btn').dispatch('click');
+      expect(run.element(SET_LINE).hidden).toBe(true);
+      answer(refreshedPicks);
+      await run.settle();
+      expect(run.element(SET_LINE).hidden).toBe(true);
+    });
+
+    // The initial picks are still loading when Refresh is clicked, then answer after it.
+    it(`ignores initial picks that answer after a refresh started, then the refresh ${name}`, async () => {
+      const initialPicks = deferred();
+      const refreshedPicks = deferred();
+      const run = await runScript(owner, { data: week }, (call: number) => (call === 0 ? initialPicks : refreshedPicks));
+      run.element('refresh-btn').dispatch('click');
+      const writesAtClick = run.innerHtmlWrites.length;
+      initialPicks.resolve(withArt);
+      await run.settle();
+      expect(run.element(SET_LINE).hidden).toBe(true);
+      expect(run.innerHtmlWrites.slice(writesAtClick).some((html) => html.includes('album-cards'))).toBe(false);
+      answer(refreshedPicks);
+      await run.settle();
+      expect(run.element(SET_LINE).hidden).toBe(true);
+    });
+  }
+
+  it('keeps refreshed picks and their set line when the initial picks fail after them', async () => {
+    const initialPicks = deferred();
+    const run = await runScript(owner, { data: week }, (call: number) => (call === 0 ? initialPicks : withArt));
+    run.element('refresh-btn').dispatch('click');
+    await run.settle();
+    expect(run.element(SET_LINE).hidden).toBe(false);
+    const writesAfterRefresh = run.innerHtmlWrites.length;
+    initialPicks.reject(new SyntaxError('Unexpected token'));
+    await run.settle();
+    expect(run.element(SET_LINE).hidden).toBe(false);
+    expect(run.innerHtmlWrites.length).toBe(writesAfterRefresh);
+  });
+
+  it('marks pick covers as small Spotify art', async () => {
+    const run = await runScript(owner, { data: week }, withArt);
+    const cards = run.innerHtmlWrites.filter((html) => html.includes('class="album-cards"')).at(-1) ?? '';
+    expect(cards).toContain('class="album-card-image spotify-art spotify-art--small"');
+  });
+
+  // The model is asked for 4 picks but has returned as many as 16 (see packages/config/src/ai.ts).
+  it('shows at most 20 picks, the most Spotify allows in one set', async () => {
+    const picks = Array.from({ length: 25 }, (_, i) => ({ ...pick('https://i.scdn.co/image/a'), albumName: `Album ${i}` }));
+    const run = await runScript(owner, { data: week }, { data: picks });
+    const cards = run.innerHtmlWrites.filter((html) => html.includes('class="album-cards"')).at(-1) ?? '';
+    expect(cards.match(/<div class="album-card">/g)).toHaveLength(20);
+  });
+
+  it('hides the picks set line when a sparse summary replaces the picks', async () => {
+    const summary = deferred();
+    const run = await runScript(owner, () => summary, withArt);
+    expect(run.element(SET_LINE).hidden).toBe(false);
+    summary.resolve({ data: null, sparse: true, message: 'Only two plays so far.' });
+    await run.settle();
+    expect(run.element(SET_LINE).hidden).toBe(true);
   });
 });

@@ -52,6 +52,7 @@ import { AboutPage } from './pages/about';
 import { DiscordPage } from './pages/discord';
 import { getMusicBrainzLimiter } from './utils/musicbrainz-limiter';
 import { enrichLinksScript } from './utils/client-scripts';
+import { SPOTIFY_LISTEN_LABEL } from './utils/spotify-attribution';
 import { loadCachedRecentTrack, recentTrackKey } from './utils/recent-track-cache';
 import type { RecentTrackData } from './utils/recent-track-cache';
 import { apiRoutes } from './api';
@@ -387,7 +388,7 @@ app.get('/', async (c) => {
                                   var linksEl = document.getElementById('listen-links-' + index);
                                   if (linksEl) {
                                     var existingContent = linksEl.innerHTML;
-                                    var links = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">Spotify ↗</a>';
+                                    var links = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
                                     if (linkData.data && linkData.data.appleUrl) {
                                       links += ' • <a href="' + linkData.data.appleUrl + '" target="_blank" rel="noopener noreferrer">Apple Music ↗</a>';
                                     }
@@ -398,7 +399,7 @@ app.get('/', async (c) => {
                                   var linksEl = document.getElementById('listen-links-' + index);
                                   if (linksEl) {
                                     var existingContent = linksEl.innerHTML;
-                                    linksEl.innerHTML = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">Spotify ↗</a> • ' + existingContent;
+                                    linksEl.innerHTML = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a> • ' + existingContent;
                                   }
                                 });
                             }
@@ -605,7 +606,7 @@ app.get('/', async (c) => {
                                 if (linksEl) {
                                   var existingContent = linksEl.innerHTML;
                                   // Build separate Spotify and Apple Music links
-                                  var links = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">Spotify ↗</a>';
+                                  var links = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
                                   if (linkData.data && linkData.data.appleUrl) {
                                     links += ' • <a href="' + linkData.data.appleUrl + '" target="_blank" rel="noopener noreferrer">Apple Music ↗</a>';
                                   }
@@ -617,7 +618,7 @@ app.get('/', async (c) => {
                                 var linksEl = document.getElementById('listen-links-' + index);
                                 if (linksEl) {
                                   var existingContent = linksEl.innerHTML;
-                                  linksEl.innerHTML = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">Spotify ↗</a> • ' + existingContent;
+                                  linksEl.innerHTML = '<a href="' + spotifyUrl + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a> • ' + existingContent;
                                 }
                               });
                           }

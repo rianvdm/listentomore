@@ -4,7 +4,8 @@
 import type { Context } from 'hono';
 import type { User } from '@listentomore/db';
 import { Layout } from '../../components/layout';
-import { Input, Button, LoadingSpinner } from '../../components/ui';
+import { Input, Button, LoadingSpinner, SpotifySetLine } from '../../components/ui';
+import { spotifySearchUrl } from '../../utils/spotify-attribution';
 
 interface ArtistSearchProps {
   query: string;
@@ -36,6 +37,8 @@ export function ArtistSearchPage({ query, internalToken, currentUser }: ArtistSe
           <div id="search-results">
             <LoadingSpinner />
           </div>
+          {/* Closes the set of Spotify results; the script reveals it once results render */}
+          <SpotifySetLine id="spotify-set-line" href={spotifySearchUrl(query)} hidden />
         </div>
       ) : (
         <div class="section text-center">
@@ -65,7 +68,7 @@ export function ArtistSearchPage({ query, internalToken, currentUser }: ArtistSe
                 results.forEach(function(artist) {
                   html += '<a href="/artist/' + artist.id + '" class="track">';
                   if (artist.image) {
-                    html += '<img src="' + artist.image + '" alt="' + artist.name.replace(/"/g, '&quot;') + '" class="track-image" style="border-radius:50%;" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'" />';
+                    html += '<img src="' + artist.image + '" alt="' + artist.name.replace(/"/g, '&quot;') + '" class="track-image spotify-art" style="border-radius:50%;" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'" />';
                   } else {
                     html += '<div class="track-image" style="border-radius:50%;background:rgba(var(--c-accent-rgb),0.2);display:flex;align-items:center;justify-content:center;font-size:3rem;">' + artist.name.charAt(0) + '</div>';
                   }
@@ -75,6 +78,7 @@ export function ArtistSearchPage({ query, internalToken, currentUser }: ArtistSe
                 });
                 html += '</div>';
                 container.innerHTML = html;
+                document.getElementById('spotify-set-line').hidden = false;
               })
               .catch(function(e) {
                 console.error('Search error:', e);

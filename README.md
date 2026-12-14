@@ -45,7 +45,7 @@ A music discovery platform that combines real-time listening data with AI-powere
 - `/ask question:X` - Chat with the Rick Rubin AI personality
 
 ### REST API
-Full programmatic access to music discovery features. Rate-limited with tiered access (standard: 60 req/min, premium: 300 req/min). See [API Documentation](docs/API.md) for details or [contact me](https://elezea.com/contact) to request an API key.
+The API serves AI genre summaries, the music chat, and random music facts. It is rate-limited with tiered access (standard: 60 req/min, premium: 300 req/min). See [API Documentation](docs/API.md) for details or [contact me](https://elezea.com/contact) to request an API key.
 
 ## Tech Stack
 

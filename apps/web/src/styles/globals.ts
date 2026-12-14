@@ -618,10 +618,17 @@ h4 {
   margin: 0 auto 2rem;
 }
 
-.image-text-wrapper img {
+/* The cover or photo with the Spotify logo under it; spotify-art sets the image's radius. */
+.detail-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+}
+
+.detail-cover > img.spotify-art {
   max-width: 220px;
   height: auto;
-  border-radius: 10px;
   flex-shrink: 0;
 }
 
@@ -632,8 +639,8 @@ h4 {
     text-align: center;
   }
 
-  .image-text-wrapper img {
-    margin-bottom: 1rem;
+  .detail-cover {
+    align-items: center;
   }
 
   .image-text-wrapper .no-wrap-text {
@@ -654,6 +661,11 @@ h4 {
   max-width: none;
   line-height: 1.4em;
   font-size: 18px;
+}
+
+/* The artist page's Spotify link: set apart from the popular albums list so it doesn't read as one of them. */
+.no-wrap-text #popular-albums + p {
+  margin-top: 0.8em;
 }
 
 .no-wrap-text ul,
@@ -1481,6 +1493,86 @@ blockquote {
   .about-lede {
     font-size: 18px;
   }
+}
+
+/* Spotify attribution. Keep this block last: img.spotify-art must win over the
+   .track-item-image img and .track-image:hover rules above. */
+.spotify-logo {
+  display: inline-block;
+  line-height: 0;
+  margin: 11px 0;
+}
+
+.spotify-logo img {
+  width: 78px;
+  height: auto;
+  border-radius: 0;
+  max-width: none;
+}
+
+.spotify-logo-dark {
+  display: none;
+}
+
+[data-theme='dark'] .spotify-logo-light {
+  display: none;
+}
+
+[data-theme='dark'] .spotify-logo-dark {
+  display: inline;
+}
+
+.spotify-set-line {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  max-width: 800px;
+  margin: 1.5rem auto 0;
+  /* 1px on top keeps the rule outside the logo's 11px clear space. */
+  padding: 1px 1rem 0;
+}
+
+/* The rule above the line, inset like the padding so it matches the width of the set it closes. */
+.spotify-set-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 1rem;
+  right: 1rem;
+  border-top: 1px solid rgba(var(--c-base-rgb), 0.1);
+}
+
+.spotify-set-line[hidden] {
+  display: none;
+}
+
+@media (max-width: 500px) {
+  .spotify-set-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+}
+
+img.spotify-art {
+  border-radius: 8px;
+  transition: none;
+}
+
+img.spotify-art:hover {
+  transform: none;
+}
+
+@media (max-width: 768px) {
+  img.spotify-art {
+    border-radius: 4px;
+  }
+}
+
+img.spotify-art--small {
+  border-radius: 4px;
 }
 `;
 

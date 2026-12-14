@@ -14,7 +14,7 @@ app.get('/', (c) => {
   const apiKey = c.get('apiKey');
   return c.json({
     message: 'Listen To More API',
-    version: '1.0.0',
+    version: '1.2.0',
     documentation: 'https://github.com/rianvdm/listentomore/blob/main/docs/API.md',
     auth: {
       authenticated: !!apiKey,
@@ -27,24 +27,6 @@ app.get('/', (c) => {
     },
     endpoints: {
       v1: {
-        album: {
-          description: 'Get album details with AI summary and streaming links',
-          endpoint: 'GET /api/v1/album?artist=:artist&album=:album',
-          optional: 'include=summary,links,tracks (default: all)',
-        },
-        albumRecommendations: {
-          description: 'Get AI-generated album recommendations',
-          endpoint: 'GET /api/v1/album/recommendations?artist=:artist&album=:album',
-        },
-        links: {
-          description: 'Get cross-platform streaming links',
-          endpoint: 'GET /api/v1/links?artist=:artist&album=:album',
-        },
-        artist: {
-          description: 'Get artist details with AI summary',
-          endpoint: 'GET /api/v1/artist?q=:artistName',
-          optional: 'include=summary,sentence,albums (default: all)',
-        },
         genre: {
           description: 'Get AI-generated genre summary',
           endpoint: 'GET /api/v1/genre?q=:genreName',

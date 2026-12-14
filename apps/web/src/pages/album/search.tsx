@@ -4,7 +4,8 @@
 import type { Context } from 'hono';
 import type { User } from '@listentomore/db';
 import { Layout } from '../../components/layout';
-import { Input, Button, LoadingSpinner } from '../../components/ui';
+import { Input, Button, LoadingSpinner, SpotifySetLine } from '../../components/ui';
+import { spotifySearchUrl } from '../../utils/spotify-attribution';
 
 interface AlbumSearchProps {
   query: string;
@@ -36,6 +37,8 @@ export function AlbumSearchPage({ query, internalToken, currentUser }: AlbumSear
           <div id="search-results">
             <LoadingSpinner />
           </div>
+          {/* Closes the set of Spotify results; the script reveals it once results render */}
+          <SpotifySetLine id="spotify-set-line" href={spotifySearchUrl(query)} hidden />
         </div>
       ) : (
         <div class="section text-center">
@@ -68,7 +71,7 @@ export function AlbumSearchPage({ query, internalToken, currentUser }: AlbumSear
                   var year = album.releaseDate ? album.releaseDate.split('-')[0] : '';
                   html += '<a href="/album/' + album.id + '" class="track">';
                   if (album.image) {
-                    html += '<img src="' + album.image + '" alt="' + album.name.replace(/"/g, '&quot;') + '" class="track-image" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'" />';
+                    html += '<img src="' + album.image + '" alt="' + album.name.replace(/"/g, '&quot;') + '" class="track-image spotify-art" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'" />';
                   } else {
                     html += '<div class="track-image" style="background:rgba(var(--c-accent-rgb),0.2);display:flex;align-items:center;justify-content:center;font-size:2rem;">' + album.name.charAt(0) + '</div>';
                   }
@@ -80,6 +83,7 @@ export function AlbumSearchPage({ query, internalToken, currentUser }: AlbumSear
                 });
                 html += '</div>';
                 container.innerHTML = html;
+                document.getElementById('spotify-set-line').hidden = false;
               })
               .catch(function(e) {
                 console.error('Search error:', e);
