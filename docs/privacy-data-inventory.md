@@ -80,7 +80,6 @@ Providers and models come from `packages/config/src/ai.ts` (`AI_TASKS`).
 | **YouTube** | **Nothing at runtime.** `YouTubeProvider` is constructed but never called; both result builders hardcode `youtube: null`. The key is only passed to the constructor | `streaming-links/src/index.ts:107,216,260`; `apps/web/src/index.tsx:141` |
 | **Songlink/Odesli** | The server only builds the string `https://song.link/<spotify url>` and sends Songlink nothing. When a visitor clicks "More services" (album pages only; there is no track page, `pages/album/detail.tsx:148`), Songlink sees the album's Spotify ID and the visitor's IP address, from the visitor's own browser. `SonglinkService` (the `api.song.link` call at `songlink/src/index.ts:7,64`) is imported only by a test | `streaming-links/src/index.ts:211-212,255-256,597`; `apps/web/src/__tests__/services/songlink.test.ts` |
 | **Discord** | The owner's webhook gets username + profile URL on signup, plus ` (via lastfm-mcp)` when `signup_ref` is set (section 1). The Discord bot is a separate Worker (section 8) | `pages/auth/lastfm.ts:158-202` |
-| **jsDelivr** (`cdn.jsdelivr.net`) | Every page loads the `marked` script from jsDelivr, so the visitor's browser sends jsDelivr its IP address and user agent | `components/layout/Layout.tsx:71` |
 | **Image hosts** | Album art and Last.fm avatars are URLs returned by Spotify and Last.fm, loaded by the visitor's browser from those services' servers; a fallback image loads from `file.elezea.com` | `pages/auth/lastfm.ts:151,224` (avatar URL stored); `packages/services/lastfm/src/top-artists.ts:8`; `pages/user/insights.tsx:250` |
 | **Cloudflare** | Hosts the Worker, D1 database, KV and Durable Object. Workers Observability logs, traces and Issues are enabled (`[observability]`, `[observability.traces]`, sampling 100%). Retention of those logs and exactly which request fields they hold are **unconfirmed** | `apps/web/wrangler.toml:19-34` |
 
@@ -212,7 +211,7 @@ The account page text says deletion removes the account and all sessions, and li
 
 ## 9. Analytics scripts
 
-- No analytics, tag manager, pixel or tracking script is loaded anywhere in `apps/web/src` or `apps/web/public`. The only external `<script src>` is `marked` from jsDelivr (`components/layout/Layout.tsx:71`).
+- No analytics, tag manager, pixel or tracking script is loaded anywhere in `apps/web/src` or `apps/web/public`. No external `<script src>` is loaded either: AI summaries are rendered to HTML on the server (`utils/public-summaries.ts`), so the browser needs no Markdown library.
 - The app sets no cookie other than `ltm_session`. Cloudflare's `__cf_bm` and `cf_clearance` come from the zone (section 2).
 - The old policy's "aggregated analytics" claim is not supported by the code. Usage figures come from Cloudflare's own dashboards and Workers Observability, which are infrastructure-level. Whether the Cloudflare zone has Web Analytics (a dashboard setting that injects a beacon at the edge) turned on is **unconfirmed**: nothing in the repo shows it, and I did not inspect the zone.
 - Social-crawler requests (LinkedInBot, Slackbot, Discordbot and similar) are logged with user agent, path, referer and `CF-Connecting-IP` to the Worker's console (`middleware/crawler-logging.ts:17-47`).

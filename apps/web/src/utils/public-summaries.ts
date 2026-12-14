@@ -1,5 +1,5 @@
-// ABOUTME: Server-side rendering of cached AI summaries for logged-out visitors, behind a feature flag.
-// ABOUTME: Sanitises model HTML and links, and refuses empty, non-string and fallback replies.
+// ABOUTME: Server-side rendering of AI summaries to HTML: cached ones for logged-out visitors (behind a
+// ABOUTME: flag) and fresh ones for the internal routes. Sanitises model HTML and links; refuses fallback replies.
 
 import { Marked } from 'marked';
 import type { Tokens } from 'marked';
@@ -91,13 +91,14 @@ export function publicSummariesEnabled(env: { PUBLIC_CACHED_SUMMARIES?: string }
 }
 
 /**
- * Renders a cached Markdown summary to HTML for anonymous visitors.
+ * Renders a Markdown summary from the model to HTML that is safe to insert into a page. This is the
+ * only place summary Markdown becomes HTML: the browser never parses it.
  * Raw HTML is escaped except for site-relative placeholder album links, Markdown links
  * keep their href only for http(s), mailto and site-relative URLs, and images render as alt text.
- * Returns null when there is nothing worth publishing. Cached values come from KV JSON without a
- * runtime type check, so non-string input is refused too.
+ * Returns null when there is nothing worth showing (empty, or the model's "no information" reply).
+ * Cached values come from KV JSON without a runtime type check, so non-string input is refused too.
  */
-export function renderPublicSummary(markdown: string | null): string | null {
+export function renderSummaryHtml(markdown: string | null): string | null {
   if (typeof markdown !== 'string') return null;
   const trimmed = markdown.trim();
   if (trimmed === '' || FALLBACK_RESPONSE_PATTERN.test(trimmed)) return null;
@@ -105,7 +106,7 @@ export function renderPublicSummary(markdown: string | null): string | null {
 }
 
 /**
- * Reads one cached summary and renders it with renderPublicSummary. A failed read is logged and
+ * Reads one cached summary for an anonymous visitor and renders it with renderSummaryHtml. A failed read is logged and
  * treated as a miss, so a KV outage leaves the page as it renders with the flag off.
  * Takes a function rather than a promise so a synchronous throw is caught too.
  */
@@ -114,7 +115,7 @@ export async function loadPublicSummary(
   context: string
 ): Promise<string | null> {
   try {
-    return renderPublicSummary(await read());
+    return renderSummaryHtml(await read());
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error(`Public ${context} summary read failed:`, errorMessage, error);

@@ -195,6 +195,9 @@ Mount in the directory's `index.ts` via `app.route('/path', myRoutes)`.
 - **Run D1 migration `011_user_timezone.sql` on production before deploying the insights week-facts branch.** Without it every signed-in page load fires a failing `UPDATE` (pages still render)
 - Pass `internalToken` to Layout for pages that use internal APIs
 - Do not expose secrets or session tokens to the browser
+- A server value written into an inline `<script>` goes through `jsonForInlineScript` (`utils/inline-script.ts`), never bare `JSON.stringify`, which leaves `</script>` intact
+- A client script that builds HTML passes every query, API value, and ID through `escapeHtml`, and every provider URL through `safeLinkUrl`, before it reaches `innerHTML` (both in `utils/client-scripts.ts`)
+- AI Markdown becomes HTML only in `renderSummaryHtml` (`utils/public-summaries.ts`), on the server. The browser never parses Markdown, and the site loads no third-party script
 
 ## Spotify Attribution
 

@@ -257,8 +257,13 @@ describe('Artist page public cached summary', () => {
   });
 
   describe('client-fetched summary for a signed-in user on a cache miss', () => {
-    const FETCHED = { data: { summary: 'Radiohead are **an English rock band**.' } };
-    const FALLBACK = { data: { summary: 'Not enough information available about this artist.' } };
+    const FETCHED = {
+      data: { summary: 'Radiohead are **an English rock band**.' },
+      html: '<p>Radiohead are <strong>an English rock band</strong>.</p>',
+    };
+    const FALLBACK = { data: { summary: 'Not enough information available about this artist.' }, html: null };
+    // What the route can never send (it sanitises), used to prove the page ignores the Markdown field.
+    const HOSTILE_MARKDOWN = { data: { summary: '<img src=x onerror=alert(1)>' }, html: '<p>Safe summary.</p>' };
 
     beforeEach(() => {
       currentUser = SIGNED_IN_USER;
@@ -294,6 +299,20 @@ describe('Artist page public cached summary', () => {
       expect(await (await requestArtist({ PUBLIC_CACHED_SUMMARIES: 'TRUE' })).text()).toContain(
         'window.__PUBLIC_SUMMARIES__ = false;',
       );
+    });
+
+    it('inserts the HTML the server rendered and never parses the Markdown itself', async () => {
+      const run = await runScript(FLAG_ON, HOSTILE_MARKDOWN);
+
+      expect(run.html('ai-summary')).toContain('<p>Safe summary.</p>');
+      expect(run.html('ai-summary')).not.toContain('<img');
+    });
+
+    it('loads no Markdown parser in the browser', async () => {
+      const html = await (await requestArtist(FLAG_ON)).text();
+
+      expect(html).not.toContain('marked');
+      expect(html).not.toContain('cdn.jsdelivr.net');
     });
 
     it('neither labels nor renders a fetched fallback reply', async () => {

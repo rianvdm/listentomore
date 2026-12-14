@@ -5,7 +5,7 @@ import type { User } from '@listentomore/db';
 import { Layout } from '../../components/layout';
 import { SITE_CONFIG } from '@listentomore/config';
 
-export const PRIVACY_EFFECTIVE_DATE = 'November 16, 2026';
+export const PRIVACY_EFFECTIVE_DATE = 'December 14, 2026';
 
 interface PrivacyPageProps {
   currentUser?: User | null;
@@ -134,9 +134,8 @@ export function PrivacyPage({ currentUser }: PrivacyPageProps) {
         don't receive account details. The "More services" link on an album page goes to
         song.link. The site sends Songlink nothing; if you click the link, Songlink sees the album's
         Spotify ID and your IP address, like any site you visit. Your browser loads album art
-        and Last.fm profile pictures directly from the servers of those services, and it loads one
-        script (a Markdown renderer) from the jsDelivr content network. Those hosts see your IP
-        address the way any server does when you load a file from it.
+        and Last.fm profile pictures directly from the servers of those services. Those hosts see
+        your IP address the way any server does when you load a file from it.
       </p>
       <p>
         When you open your own insights page, the site also sends Spotify artist and album names

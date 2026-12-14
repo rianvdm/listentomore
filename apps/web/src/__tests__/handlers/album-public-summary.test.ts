@@ -3,7 +3,6 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Hono } from 'hono';
-import { FALLBACK_RESPONSE_PATTERN } from '@listentomore/ai';
 import { handleAlbumDetail } from '../../pages/album/detail';
 import { runPageScript } from '../utils/page-script';
 
@@ -192,14 +191,12 @@ describe('Album page public cached summaries', () => {
     expectNoModelCalls();
   });
 
-  it('serialises the shared fallback pattern with its own flags', async () => {
+  it('leaves the fallback check to the server, with no pattern in the page', async () => {
     currentUser = SIGNED_IN_USER;
 
     const html = await (await requestAlbum({})).text();
 
-    expect(html).toContain(
-      `new RegExp(${JSON.stringify(FALLBACK_RESPONSE_PATTERN.source)}, ${JSON.stringify(FALLBACK_RESPONSE_PATTERN.flags)})`,
-    );
+    expect(html).not.toContain('aiFallbackPattern');
     expect(html).not.toContain("includes('Not enough information available')");
   });
 
@@ -320,12 +317,17 @@ describe('Album page public cached summaries', () => {
     const SUMMARY_PATH = '/api/internal/album-summary';
     const RECS_PATH = '/api/internal/album-recommendations';
     const FETCHED = {
-      [SUMMARY_PATH]: { data: { content: 'OK Computer is **a landmark**.' } },
-      [RECS_PATH]: { data: { content: 'Try Kid A.' } },
+      [SUMMARY_PATH]: { data: { content: 'OK Computer is **a landmark**.' }, html: '<p>OK Computer is <strong>a landmark</strong>.</p>' },
+      [RECS_PATH]: { data: { content: 'Try Kid A.' }, html: '<p>Try Kid A.</p>' },
+    };
+    // What the routes can never send (they sanitise), used to prove the page ignores the Markdown field.
+    const HOSTILE_MARKDOWN = {
+      [SUMMARY_PATH]: { data: { content: '<img src=x onerror=alert(1)>' }, html: '<p>Safe summary.</p>' },
+      [RECS_PATH]: { data: { content: '<img src=x onerror=alert(2)>' }, html: '<p>Safe recommendations.</p>' },
     };
     const FALLBACKS = {
-      [SUMMARY_PATH]: { data: { content: 'Not enough information available about this album.' } },
-      [RECS_PATH]: { data: { content: 'not enough information available for recommendations.' } },
+      [SUMMARY_PATH]: { data: { content: 'Not enough information available about this album.' }, html: null },
+      [RECS_PATH]: { data: { content: 'not enough information available for recommendations.' }, html: null },
     };
 
     beforeEach(() => {
@@ -355,6 +357,23 @@ describe('Album page public cached summaries', () => {
       expect(run.html('ai-summary')).not.toContain('AI-written summary');
       expect(run.html('album-recommendations')).toContain('Try Kid A.');
       expect(run.html('album-recommendations')).not.toContain('AI-written summary');
+    });
+
+    it('inserts the HTML the server rendered and never parses the Markdown itself', async () => {
+      const run = await runScript(FLAG_ON, HOSTILE_MARKDOWN);
+
+      expect(run.html('ai-summary')).toContain('<p>Safe summary.</p>');
+      expect(run.html('album-recommendations')).toContain('<p>Safe recommendations.</p>');
+      for (const id of ['ai-summary', 'album-recommendations']) {
+        expect(run.html(id)).not.toContain('<img');
+      }
+    });
+
+    it('loads no Markdown parser in the browser', async () => {
+      const html = await (await requestAlbum(FLAG_ON)).text();
+
+      expect(html).not.toContain('marked');
+      expect(html).not.toContain('cdn.jsdelivr.net');
     });
 
     it('neither labels nor renders fetched fallback replies, in any case', async () => {

@@ -42,7 +42,7 @@ function createServices() {
     ai: {
       getAlbumDetail: vi.fn().mockResolvedValue({ content: 'summary' }),
       getAlbumRecommendations: vi.fn().mockResolvedValue({ content: 'recs' }),
-      getArtistSummary: vi.fn().mockResolvedValue({ text: 'artist summary' }),
+      getArtistSummary: vi.fn().mockResolvedValue({ summary: 'artist summary' }),
     },
   };
 }
@@ -98,7 +98,7 @@ describe('entity page index', () => {
       const res = await app.request(`/api/internal/album-summary?spotifyId=${ALBUM_ID}`, SIGNED_IN);
 
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ data: { content: 'summary' } });
+      expect(await res.json()).toEqual({ data: { content: 'summary' }, html: '<p>summary</p>\n' });
       expect(services.db.upsertEntityPage).toHaveBeenCalledTimes(1);
       expect(services.db.upsertEntityPage).toHaveBeenCalledWith({
         cacheKey: 'ai:albumDetail:radiohead:ok computer',
@@ -141,7 +141,7 @@ describe('entity page index', () => {
       const res = await app.request(`/api/internal/album-summary?spotifyId=${ALBUM_ID}`, SIGNED_IN);
 
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ data: { content: 'summary' } });
+      expect(await res.json()).toEqual({ data: { content: 'summary' }, html: '<p>summary</p>\n' });
       await vi.waitFor(() => expect(errorSpy).toHaveBeenCalled());
       expect(errorSpy).toHaveBeenCalledWith(
         '[Entity pages] Deferred album page upsert failed:',
@@ -159,7 +159,7 @@ describe('entity page index', () => {
       const res = await app.request(`/api/internal/album-summary?spotifyId=${ALBUM_ID}`, SIGNED_IN);
 
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ data: { content: 'summary' } });
+      expect(await res.json()).toEqual({ data: { content: 'summary' }, html: '<p>summary</p>\n' });
       await vi.waitFor(() => expect(errorSpy).toHaveBeenCalled());
       expect(errorSpy).toHaveBeenCalledWith(
         '[Entity pages] Deferred album page upsert failed:',
@@ -183,7 +183,7 @@ describe('entity page index', () => {
       const res = await app.request(`/api/internal/artist-summary?spotifyId=${ARTIST_ID}`, SIGNED_IN);
 
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ data: { text: 'artist summary' } });
+      expect(await res.json()).toEqual({ data: { summary: 'artist summary' }, html: '<p>artist summary</p>\n' });
       expect(services.db.upsertEntityPage).toHaveBeenCalledTimes(1);
       expect(services.db.upsertEntityPage).toHaveBeenCalledWith({
         cacheKey: 'ai:artistSummary:radiohead',
@@ -217,7 +217,7 @@ describe('entity page index', () => {
       const res = await app.request(`/api/internal/artist-summary?spotifyId=${ARTIST_ID}`, SIGNED_IN);
 
       expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ data: { text: 'artist summary' } });
+      expect(await res.json()).toEqual({ data: { summary: 'artist summary' }, html: '<p>artist summary</p>\n' });
       await vi.waitFor(() => expect(errorSpy).toHaveBeenCalled());
       expect(errorSpy).toHaveBeenCalledWith(
         '[Entity pages] Deferred artist page upsert failed:',
