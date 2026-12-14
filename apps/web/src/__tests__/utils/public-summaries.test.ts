@@ -131,6 +131,26 @@ describe('renderSummaryHtml', () => {
     });
   });
 
+  describe('text after an inline raw-block tag such as <pre> or <script>', () => {
+    // marked flags such text as already escaped, and its default renderer copies it out verbatim.
+    it.each(['pre', 'script', 'style', 'textarea'])('escapes an unclosed tag that follows <%s>', (tag) => {
+      const html = renderSummaryHtml(`A <${tag}><img src=x onerror=alert(1)//`);
+
+      expect(html).not.toContain('<img');
+      expect(html).toContain('&lt;img src=x onerror=alert(1)//');
+    });
+
+    it('escapes angle brackets, quotes and ampersands inside the span', () => {
+      const html = renderSummaryHtml('Before <pre>1 < 2 & 3 > 2 "q"</pre> after.');
+
+      expect(html).toContain('&lt;pre&gt;1 &lt; 2 &amp; 3 &gt; 2 &quot;q&quot;&lt;/pre&gt; after.');
+    });
+
+    it('still renders ordinary text and existing entities the way marked does', () => {
+      expect(renderSummaryHtml('a < b & c &amp; d')).toContain('a &lt; b &amp; c &amp; d');
+    });
+  });
+
   it('refuses empty and whitespace-only text', () => {
     expect(renderSummaryHtml('')).toBeNull();
     expect(renderSummaryHtml('   \n  ')).toBeNull();

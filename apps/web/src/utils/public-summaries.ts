@@ -75,6 +75,13 @@ const publicMarked = new Marked({
     html({ text }: Tokens.HTML | Tokens.Tag): string {
       return sanitizeRawHtml(text);
     },
+    // marked flags the text after an inline <pre>, <script>, <style> or <textarea> tag as already
+    // escaped, and its default renderer copies that text out verbatim. The html hook above turns
+    // those tags into text, so what follows them is ordinary text and has to be escaped here.
+    text(token: Tokens.Text | Tokens.Escape): string | false {
+      const isPreEscaped = 'escaped' in token && token.escaped === true && !('tokens' in token && token.tokens);
+      return isPreEscaped ? escapeHtml(token.text) : false;
+    },
     link({ href, tokens }: Tokens.Link): string | false {
       return isSafeLinkUrl(href) ? false : this.parser.parseInline(tokens);
     },
