@@ -5,6 +5,8 @@ import type { Context } from 'hono';
 import type { User } from '@listentomore/db';
 import { Layout } from '../../components/layout';
 import { Input, Button, LoadingSpinner, SpotifySetLine } from '../../components/ui';
+import { escapeHtmlScript } from '../../utils/client-scripts';
+import { jsonForInlineScript } from '../../utils/inline-script';
 import { spotifySearchUrl } from '../../utils/spotify-attribution';
 
 interface AlbumSearchProps {
@@ -51,8 +53,9 @@ export function AlbumSearchPage({ query, internalToken, currentUser }: AlbumSear
       {/* Progressive loading script */}
       {query && (
         <script dangerouslySetInnerHTML={{ __html: `
+          ${escapeHtmlScript}
           (function() {
-            var query = ${JSON.stringify(query)};
+            var query = ${jsonForInlineScript(query)};
             var container = document.getElementById('search-results');
 
             internalFetch('/api/internal/search?type=album&q=' + encodeURIComponent(query))
@@ -62,23 +65,23 @@ export function AlbumSearchPage({ query, internalToken, currentUser }: AlbumSear
                 var results = response.data || [];
 
                 if (results.length === 0) {
-                  container.innerHTML = '<p class="text-center text-muted mt-4">No albums found for "' + query + '". Try a different search term.</p>';
+                  container.innerHTML = '<p class="text-center text-muted mt-4">No albums found for "' + escapeHtml(query) + '". Try a different search term.</p>';
                   return;
                 }
 
                 var html = '<div class="track-grid">';
                 results.forEach(function(album) {
                   var year = album.releaseDate ? album.releaseDate.split('-')[0] : '';
-                  html += '<a href="/album/' + album.id + '" class="track">';
+                  html += '<a href="/album/' + escapeHtml(album.id) + '" class="track">';
                   if (album.image) {
-                    html += '<img src="' + album.image + '" alt="' + album.name.replace(/"/g, '&quot;') + '" class="track-image spotify-art" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'" />';
+                    html += '<img src="' + escapeHtml(album.image) + '" alt="' + escapeHtml(album.name) + '" class="track-image spotify-art" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'" />';
                   } else {
-                    html += '<div class="track-image" style="background:rgba(var(--c-accent-rgb),0.2);display:flex;align-items:center;justify-content:center;font-size:2rem;">' + album.name.charAt(0) + '</div>';
+                    html += '<div class="track-image" style="background:rgba(var(--c-accent-rgb),0.2);display:flex;align-items:center;justify-content:center;font-size:2rem;">' + escapeHtml(album.name.charAt(0)) + '</div>';
                   }
                   html += '<div class="track-content">';
-                  html += '<p class="track-artist">' + album.artist + '</p>';
-                  html += '<p class="track-name">' + album.name + '</p>';
-                  if (year) html += '<p class="track-album">' + year + '</p>';
+                  html += '<p class="track-artist">' + escapeHtml(album.artist) + '</p>';
+                  html += '<p class="track-name">' + escapeHtml(album.name) + '</p>';
+                  if (year) html += '<p class="track-album">' + escapeHtml(year) + '</p>';
                   html += '</div></a>';
                 });
                 html += '</div>';

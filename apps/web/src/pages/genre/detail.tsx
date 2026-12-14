@@ -7,7 +7,8 @@ import type { User } from '@listentomore/db';
 import { Layout } from '../../components/layout';
 import { AiSummaryLabel, SignInCTA, SignInGate } from '../../components/ui';
 import { isCuratedGenre, slugToDisplayName } from '../../data/genres';
-import { aiContentClientScript, enrichLinksScript } from '../../utils/client-scripts';
+import { aiContentClientScript, enrichLinksScript, escapeHtmlScript } from '../../utils/client-scripts';
+import { jsonForInlineScript } from '../../utils/inline-script';
 import { loadPublicSummary, publicSummariesEnabled } from '../../utils/public-summaries';
 
 interface GenreDetailProps {
@@ -88,6 +89,7 @@ export function GenreDetailPage({
       {/* Progressive loading script */}
       <script dangerouslySetInnerHTML={{ __html: `
         ${enrichLinksScript}
+        ${escapeHtmlScript}
         ${aiContentClientScript(publicSummaries)}
 
         window.__AI_SUMMARY_RENDERED__ = ${summaryRendered};
@@ -102,7 +104,7 @@ export function GenreDetailPage({
           // Generating a summary needs a login, so logged-out visitors fetch nothing
           if (!window.__IS_AUTHENTICATED__) return;
 
-          var genreName = ${JSON.stringify(displayName)};
+          var genreName = ${jsonForInlineScript(displayName)};
 
           // Fetch genre summary
           internalFetch('/api/internal/genre-summary?name=' + encodeURIComponent(genreName), { cache: 'no-store' })
@@ -131,7 +133,7 @@ export function GenreDetailPage({
             .catch(function(e) {
               console.error('Genre summary error:', e, 'Genre:', genreName);
               var msg = e.message || 'Please try again later.';
-              document.getElementById('genre-summary').innerHTML = '<p class="text-muted">Unable to load genre information for "' + genreName + '". ' + msg + '</p>';
+              document.getElementById('genre-summary').innerHTML = '<p class="text-muted">Unable to load genre information for "' + escapeHtml(genreName) + '". ' + escapeHtml(msg) + '</p>';
             });
         })();
       ` }} />

@@ -5,7 +5,8 @@ import type { Context } from 'hono';
 import { Layout } from '../../components/layout';
 import { UserProfileNav } from '../../components/layout/UserProfileNav';
 import { UserProfileHeader } from '../../components/layout/UserProfileHeader';
-import { enrichLinksScript } from '../../utils/client-scripts';
+import { enrichLinksScript, escapeHtmlScript } from '../../utils/client-scripts';
+import { jsonForInlineScript } from '../../utils/inline-script';
 import type { Database, User } from '@listentomore/db';
 import { LastfmService } from '@listentomore/lastfm';
 
@@ -87,9 +88,10 @@ export function UserStatsPage({ username, lastfmUsername, profileImage, bio, int
       {/* Progressive loading for stats data - 3 parallel fetches */}
       <script dangerouslySetInnerHTML={{ __html: `
         ${enrichLinksScript}
+        ${escapeHtmlScript}
 
         (function() {
-          var username = ${JSON.stringify(username)};
+          var username = ${jsonForInlineScript(username)};
           var currentPeriod = new URLSearchParams(window.location.search).get('period') || '7day';
 
           // Period labels for UI
@@ -286,12 +288,6 @@ export function UserStatsPage({ username, lastfmUsername, profileImage, bio, int
           fetchTopArtists(currentPeriod);
           fetchTopAlbums(currentPeriod);
 
-          function escapeHtml(str) {
-            var div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-          }
-
           function renderTrackGrid(items) {
             var html = '<div class="track-grid">';
             items.forEach(function(item) {
@@ -302,7 +298,7 @@ export function UserStatsPage({ username, lastfmUsername, profileImage, bio, int
               html += '<a href="' + item.href + '"' + dataAttrs + '>';
               html += '<div class="track">';
               if (item.image) {
-                html += '<img src="' + item.image + '" alt="' + escapeHtml(item.title) + '" class="track-image" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
+                html += '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.title) + '" class="track-image" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
               } else {
                 html += '<div class="track-image placeholder-image"></div>';
               }

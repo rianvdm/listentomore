@@ -5,6 +5,8 @@ import type { Context } from 'hono';
 import type { User } from '@listentomore/db';
 import { Layout } from '../../components/layout';
 import { Input, Button, LoadingSpinner, SpotifySetLine } from '../../components/ui';
+import { escapeHtmlScript } from '../../utils/client-scripts';
+import { jsonForInlineScript } from '../../utils/inline-script';
 import { spotifySearchUrl } from '../../utils/spotify-attribution';
 
 interface ArtistSearchProps {
@@ -49,8 +51,9 @@ export function ArtistSearchPage({ query, internalToken, currentUser }: ArtistSe
       {/* Progressive loading script */}
       {query && (
         <script dangerouslySetInnerHTML={{ __html: `
+          ${escapeHtmlScript}
           (function() {
-            var query = ${JSON.stringify(query)};
+            var query = ${jsonForInlineScript(query)};
             var container = document.getElementById('search-results');
 
             internalFetch('/api/internal/search?type=artist&q=' + encodeURIComponent(query))
@@ -60,20 +63,20 @@ export function ArtistSearchPage({ query, internalToken, currentUser }: ArtistSe
                 var results = response.data || [];
 
                 if (results.length === 0) {
-                  container.innerHTML = '<p class="text-center text-muted mt-4">No artists found for "' + query + '". Try a different search term.</p>';
+                  container.innerHTML = '<p class="text-center text-muted mt-4">No artists found for "' + escapeHtml(query) + '". Try a different search term.</p>';
                   return;
                 }
 
                 var html = '<div class="track-grid">';
                 results.forEach(function(artist) {
-                  html += '<a href="/artist/' + artist.id + '" class="track">';
+                  html += '<a href="/artist/' + escapeHtml(artist.id) + '" class="track">';
                   if (artist.image) {
-                    html += '<img src="' + artist.image + '" alt="' + artist.name.replace(/"/g, '&quot;') + '" class="track-image spotify-art" style="border-radius:50%;" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'" />';
+                    html += '<img src="' + escapeHtml(artist.image) + '" alt="' + escapeHtml(artist.name) + '" class="track-image spotify-art" style="border-radius:50%;" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'" />';
                   } else {
-                    html += '<div class="track-image" style="border-radius:50%;background:rgba(var(--c-accent-rgb),0.2);display:flex;align-items:center;justify-content:center;font-size:3rem;">' + artist.name.charAt(0) + '</div>';
+                    html += '<div class="track-image" style="border-radius:50%;background:rgba(var(--c-accent-rgb),0.2);display:flex;align-items:center;justify-content:center;font-size:3rem;">' + escapeHtml(artist.name.charAt(0)) + '</div>';
                   }
                   html += '<div class="track-content">';
-                  html += '<p class="track-artist">' + artist.name + '</p>';
+                  html += '<p class="track-artist">' + escapeHtml(artist.name) + '</p>';
                   html += '</div></a>';
                 });
                 html += '</div>';

@@ -17,7 +17,8 @@ import {
   SpotifyListenLink,
   SpotifyLogo,
 } from '../../components/ui';
-import { aiContentClientScript, enrichLinksScript } from '../../utils/client-scripts';
+import { aiContentClientScript, enrichLinksScript, escapeHtmlScript } from '../../utils/client-scripts';
+import { jsonForInlineScript } from '../../utils/inline-script';
 import { loadPublicSummary, publicSummariesEnabled } from '../../utils/public-summaries';
 import { readRef } from '../../utils/referral';
 import type { Ref } from '../../utils/referral';
@@ -183,14 +184,15 @@ export function ArtistDetailPage({
       {/* Progressive loading script */}
       <script dangerouslySetInnerHTML={{ __html: `
         ${enrichLinksScript}
+        ${escapeHtmlScript}
         ${aiContentClientScript(publicSummaries)}
 
         window.__AI_SUMMARY_RENDERED__ = ${summaryRendered};
 
         (function() {
-          var artistName = ${JSON.stringify(artist.name)};
-          var artistId = ${JSON.stringify(artist.id)};
-          var lastfmUsername = ${currentUser?.lastfm_username ? JSON.stringify(currentUser.lastfm_username) : 'null'};
+          var artistName = ${jsonForInlineScript(artist.name)};
+          var artistId = ${jsonForInlineScript(artist.id)};
+          var lastfmUsername = ${jsonForInlineScript(currentUser?.lastfm_username || null)};
 
           // Tags to filter out (not real genres)
           var excludedTags = ['seen live', 'live', 'favorite', 'favorites', 'favourite', 'favourites',
@@ -221,7 +223,7 @@ export function ArtistDetailPage({
                   var genreHtml = '<strong>Genre:</strong> ';
                   genreHtml += realGenres.map(function(genre) {
                     var slug = genre.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-                    return '<a href="/genre/' + slug + '">' + genre + '</a>';
+                    return '<a href="/genre/' + slug + '">' + escapeHtml(genre) + '</a>';
                   }).join(' | ');
                   document.getElementById('genre-section').innerHTML = genreHtml;
                 } else {
@@ -234,7 +236,7 @@ export function ArtistDetailPage({
               // Show user playcount if available
               if (lastfmUsername && lastfm.userplaycount !== undefined) {
                 var el = document.getElementById('user-playcount');
-                el.innerHTML = '<strong>Your plays:</strong> ' + lastfm.userplaycount.toLocaleString();
+                el.innerHTML = '<strong>Your plays:</strong> ' + escapeHtml(lastfm.userplaycount.toLocaleString());
                 el.style.display = '';
               }
 
@@ -244,7 +246,7 @@ export function ArtistDetailPage({
                 var html = '<p style="margin-bottom:0.2em"><strong>Popular Albums:</strong></p>';
                 html += '<ul>';
                 lastfm.topAlbums.forEach(function(albumName) {
-                  html += '<li><a href="/album?q=' + encodeURIComponent(artistName + ' ' + albumName) + '">' + albumName + '</a></li>';
+                  html += '<li><a href="/album?q=' + encodeURIComponent(artistName + ' ' + albumName) + '">' + escapeHtml(albumName) + '</a></li>';
                 });
                 html += '</ul>';
                 document.getElementById('popular-albums').innerHTML = html;
@@ -264,8 +266,8 @@ export function ArtistDetailPage({
                   var html = '<p style="margin-bottom:0.2em"><strong>Popular Albums:</strong></p>';
                   html += '<ul>';
                   enrichedAlbums.forEach(function(album) {
-                    var href = album.id ? '/album/' + album.id : '/album?q=' + encodeURIComponent(artistName + ' ' + album.name);
-                    html += '<li><a href="' + href + '">' + album.name + '</a></li>';
+                    var href = album.id ? '/album/' + escapeHtml(album.id) : '/album?q=' + encodeURIComponent(artistName + ' ' + album.name);
+                    html += '<li><a href="' + href + '">' + escapeHtml(album.name) + '</a></li>';
                   });
                   html += '</ul>';
                   document.getElementById('popular-albums').innerHTML = html;
@@ -280,7 +282,7 @@ export function ArtistDetailPage({
                 var html = '<p><strong>Similar Artists:</strong></p>';
                 html += '<ul>';
                 lastfm.similar.forEach(function(name) {
-                  html += '<li><a href="/artist?q=' + encodeURIComponent(name) + '">' + name + '</a></li>';
+                  html += '<li><a href="/artist?q=' + encodeURIComponent(name) + '">' + escapeHtml(name) + '</a></li>';
                 });
                 html += '</ul>';
                 document.getElementById('similar-artists').innerHTML = html;
@@ -300,8 +302,8 @@ export function ArtistDetailPage({
                   var html = '<p><strong>Similar Artists:</strong></p>';
                   html += '<ul>';
                   enrichedArtists.forEach(function(artist) {
-                    var href = artist.id ? '/artist/' + artist.id : '/artist?q=' + encodeURIComponent(artist.name);
-                    html += '<li><a href="' + href + '">' + artist.name + '</a></li>';
+                    var href = artist.id ? '/artist/' + escapeHtml(artist.id) : '/artist?q=' + encodeURIComponent(artist.name);
+                    html += '<li><a href="' + href + '">' + escapeHtml(artist.name) + '</a></li>';
                   });
                   html += '</ul>';
                   document.getElementById('similar-artists').innerHTML = html;

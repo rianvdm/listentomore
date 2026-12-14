@@ -6,7 +6,8 @@ import { Layout } from '../../components/layout';
 import { UserProfileNav } from '../../components/layout/UserProfileNav';
 import { UserProfileHeader } from '../../components/layout/UserProfileHeader';
 import { SpotifySetLine } from '../../components/ui';
-import { enrichLinksScript } from '../../utils/client-scripts';
+import { enrichLinksScript, escapeHtmlScript } from '../../utils/client-scripts';
+import { jsonForInlineScript } from '../../utils/inline-script';
 import { SPOTIFY_HOME_URL, SPOTIFY_LISTEN_LABEL } from '../../utils/spotify-attribution';
 import type { Database, User } from '@listentomore/db';
 import type { TopArtist, LovedTrack } from '@listentomore/lastfm';
@@ -144,10 +145,11 @@ export function UserLikesPage({
       {/* Progressive loading scripts */}
       <script dangerouslySetInnerHTML={{ __html: `
         ${enrichLinksScript}
+        ${escapeHtmlScript}
 
         (function() {
-          var username = ${JSON.stringify(username)};
-          var lovedTracks = ${JSON.stringify(lovedTracks)};
+          var username = ${jsonForInlineScript(username)};
+          var lovedTracks = ${jsonForInlineScript(lovedTracks)};
 
           function showSetLine(id) {
             var setLine = document.getElementById(id);
@@ -188,7 +190,7 @@ export function UserLikesPage({
                   if (spotifyTrack.image) {
                     var imgEl = document.getElementById('loved-image-' + index);
                     if (imgEl) {
-                      imgEl.innerHTML = '<img src="' + spotifyTrack.image + '" alt="' + track.title + ' by ' + track.artist + '" class="spotify-art" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
+                      imgEl.innerHTML = '<img src="' + escapeHtml(spotifyTrack.image) + '" alt="' + escapeHtml(track.title + ' by ' + track.artist) + '" class="spotify-art" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
                       showSetLine('loved-spotify-set-line');
                     }
                   }
@@ -197,7 +199,7 @@ export function UserLikesPage({
                   if (spotifyTrack.url) {
                     var linksEl = document.getElementById('loved-links-' + index);
                     if (linksEl) {
-                      linksEl.innerHTML = ' \\u2022 <a href="' + spotifyTrack.url + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
+                      linksEl.innerHTML = ' \\u2022 <a href="' + safeLinkUrl(spotifyTrack.url) + '" target="_blank" rel="noopener noreferrer">${SPOTIFY_LISTEN_LABEL}</a>';
                     }
                   }
                 }
@@ -223,17 +225,17 @@ export function UserLikesPage({
               var html = '<div class="track-grid">';
               var hasSpotifyImage = false;
               result.data.forEach(function(artist) {
-                var href = artist.id ? '/artist/' + artist.id : '/artist?q=' + encodeURIComponent(artist.name);
+                var href = artist.id ? '/artist/' + escapeHtml(artist.id) : '/artist?q=' + encodeURIComponent(artist.name);
                 html += '<a href="' + href + '">';
                 html += '<div class="track">';
                 if (artist.image) {
                   hasSpotifyImage = true;
-                  html += '<img src="' + artist.image + '" alt="' + artist.name + '" class="track-image spotify-art" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
+                  html += '<img src="' + escapeHtml(artist.image) + '" alt="' + escapeHtml(artist.name) + '" class="track-image spotify-art" loading="lazy" onerror="this.onerror=null;this.src=\\'https://file.elezea.com/noun-no-image.png\\'"/>';
                 }
                 html += '<div class="track-content">';
-                html += '<p class="track-artist">' + artist.name + '</p>';
+                html += '<p class="track-artist">' + escapeHtml(artist.name) + '</p>';
                 if (artist.basedOn) {
-                  html += '<p class="track-subtitle">Similar to ' + artist.basedOn + '</p>';
+                  html += '<p class="track-subtitle">Similar to ' + escapeHtml(artist.basedOn) + '</p>';
                 }
                 html += '</div></div></a>';
               });
