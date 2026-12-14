@@ -14,8 +14,8 @@ const PUBLIC_DIR = path.join(__dirname, '../../../../public');
 
 describe('spotify attribution wording and URLs', () => {
   it('uses the strings Spotify permits', () => {
-    expect(SPOTIFY_LISTEN_LABEL).toBe('LISTEN ON SPOTIFY ↗');
-    expect(SPOTIFY_OPEN_LABEL).toBe('OPEN SPOTIFY ↗');
+    expect(SPOTIFY_LISTEN_LABEL).toBe('Listen on Spotify ↗');
+    expect(SPOTIFY_OPEN_LABEL).toBe('Open Spotify ↗');
     expect(SPOTIFY_HOME_URL).toBe('https://open.spotify.com/');
   });
   it('encodes a query as one path segment', () => {
@@ -58,14 +58,14 @@ describe('SpotifySetLine and SpotifyListenLink', () => {
     const html = SpotifySetLine({ id: 'x-set-line', href: 'https://open.spotify.com/search/a%20b', hidden: true }).toString();
     expect(html).toMatch(/<div[^>]*class="spotify-set-line"[^>]*id="x-set-line"[^>]*hidden/);
     expect(html).toContain('class="spotify-logo"');
-    expect(html).toMatch(/<a href="https:\/\/open\.spotify\.com\/search\/a%20b" target="_blank" rel="noopener noreferrer">OPEN SPOTIFY ↗<\/a>/);
+    expect(html).toMatch(/<a href="https:\/\/open\.spotify\.com\/search\/a%20b" target="_blank" rel="noopener noreferrer">Open Spotify ↗<\/a>/);
   });
   it('renders a visible set line when hidden is not set', () => {
     expect(SpotifySetLine({ id: 'y', href: SPOTIFY_HOME_URL }).toString()).not.toMatch(/\shidden/);
   });
   it('renders the listen link', () => {
     expect(SpotifyListenLink({ href: 'https://open.spotify.com/album/1' }).toString())
-      .toBe('<a href="https://open.spotify.com/album/1" target="_blank" rel="noopener noreferrer">LISTEN ON SPOTIFY ↗</a>');
+      .toBe('<a href="https://open.spotify.com/album/1" target="_blank" rel="noopener noreferrer">Listen on Spotify ↗</a>');
   });
 });
 

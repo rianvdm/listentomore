@@ -51,7 +51,7 @@ From the design guidelines and Policy, read 2026-12-10/11:
 - Exclusion zone around the logo: half the icon's height.
 - The green logo is only for pure black or white backgrounds. Elsewhere use the **black logo on light** backgrounds and the **white logo on dark**. The site's backgrounds are `#fafafa` and `#121212`, so it uses black and white.
 - Don't rotate, stretch, recolour, or put the logo in a sentence.
-- Link text must be one of **"OPEN SPOTIFY"**, **"PLAY ON SPOTIFY"**, or **"LISTEN ON SPOTIFY"**.
+- Link text must be one of **"OPEN SPOTIFY"**, **"PLAY ON SPOTIFY"**, or **"LISTEN ON SPOTIFY"**. The guidelines print these in capitals but say nothing about letter case, so the site uses the same words in mixed case ("Listen on Spotify", "Open Spotify"); decided 2026-12-14.
 - Artwork: don't crop, animate, distort, overlay, or blur. Corners are 4px on small and medium devices and 8px on large.
 - Content sets: "Never show more than 20 items in a content set. At the end of each content set, a link to the Spotify app."
 - Metadata must be shown as Spotify provides it; truncation is allowed if the full text stays reachable.
@@ -63,7 +63,7 @@ Three ways to attribute were mocked up and shown to the owner.
 
 | | What it looks like | Trade-off |
 |---|---|---|
-| **A. One attribution per set** (chosen) | Detail pages: logo under the cover, Spotify link reworded. Grids and lists: cards unchanged, one logo and one "OPEN SPOTIFY" link at the end of the set. | Matches the "end of each content set" pattern in Spotify's guidelines and adds the least clutter. The set link can't point at each album. |
+| **A. One attribution per set** (chosen) | Detail pages: logo under the cover, Spotify link reworded. Grids and lists: cards unchanged, one logo and one "Open Spotify" link at the end of the set. | Matches the "end of each content set" pattern in Spotify's guidelines and adds the least clutter. The set link can't point at each album. |
 | B. Attribution on every card | Same detail pages. Every card also gets the Spotify icon and its own link. | Strictest reading of II.4.2. Six logos on a search page, and two competing links per card. |
 | C. Footer only | One "from Spotify" line in the site footer. | Cheapest. The attribution doesn't sit with the content, so it's the easiest to reject. |
 
@@ -74,21 +74,21 @@ The owner picked **A**.
 ### Shared pieces
 
 - **Logo.** One reusable piece that renders the official full logo at 78px wide, black in the light theme and white in the dark theme, switching with the site's existing `data-theme` attribute. Alt text "Spotify". Not wrapped in a sentence. Keep the exclusion zone clear.
-- **Link wording.** Every user-facing link to Spotify reads `LISTEN ON SPOTIFY ↗` when it points at one album, artist, or track, and `OPEN SPOTIFY ↗` when it closes a set. Uppercase as Spotify writes it, in the site's existing link colour.
-- **Set line.** A row at the end of a set: logo on the left, `OPEN SPOTIFY ↗` on the right, separated from the set by a thin rule. On narrow screens it may stack.
+- **Link wording.** Every user-facing link to Spotify reads `Listen on Spotify ↗` when it points at one album, artist, or track, and `Open Spotify ↗` when it closes a set. Uppercase as Spotify writes it, in the site's existing link colour.
+- **Set line.** A row at the end of a set: logo on the left, `Open Spotify ↗` on the right, separated from the set by a thin rule. On narrow screens it may stack.
 
 ### Detail pages (`/album/:id`, `/artist/:id`)
 
 - The logo sits directly under the cover (album) or photo (artist), left-aligned with it on desktop and centred with it on mobile.
-- **Album page:** the Spotify link in the streaming list becomes `LISTEN ON SPOTIFY ↗`, still first, in both the server-rendered markup and the script that rewrites the list after streaming links load. The other links keep their current text.
-- **Artist page:** it has no Spotify link today (`spotifyUrl` is loaded but never rendered). Add one `LISTEN ON SPOTIFY ↗` line to the info column, pointing at the artist on Spotify. *Designer's call: the mock-ups showed only the album page.*
+- **Album page:** the Spotify link in the streaming list becomes `Listen on Spotify ↗`, still first, in both the server-rendered markup and the script that rewrites the list after streaming links load. The other links keep their current text.
+- **Artist page:** it has no Spotify link today (`spotifyUrl` is loaded but never rendered). Add one `Listen on Spotify ↗` line to the info column, pointing at the artist on Spotify. *Designer's call: the mock-ups showed only the album page.*
 - The title, release year, and genres stay as they are; the logo under the cover covers the block.
 
 ```
 [ cover 220px ]   Released: 1998
                   Genres: downtempo | trip hop
 [Spotify logo]    Streaming:
-                  LISTEN ON SPOTIFY ↗
+                  Listen on Spotify ↗
                   Apple Music ↗
                   More services ↗
 ```
@@ -97,7 +97,7 @@ The owner picked **A**.
 
 A set gets the set line when it **displays** Spotify art or Spotify-supplied text. From reading the code on 2026-12-11, these qualify:
 
-| Surface | Spotify content shown | `OPEN SPOTIFY` target |
+| Surface | Spotify content shown | `Open Spotify` target |
 |---|---|---|
 | Album search results (`pages/album/search.tsx`) | art, artist, title, year | Spotify search for the same query |
 | Artist search results (`pages/artist/search.tsx`) | image, name | Spotify search for the same query |
@@ -109,7 +109,7 @@ The Spotify search URL is `https://open.spotify.com/search/<encoded query>`. It 
 
 **The builder must confirm this inventory** by tracing every place Spotify-sourced images or text reach a page (start from `packages/services/spotify` and the `/api/internal/*` routes that call it) and add any surface that qualifies. Surfaces that only use Spotify IDs to build internal links (stats page link enrichment, genre pages, AI-text link enrichment) do not qualify. The home page's recent listens show Last.fm art; check that, and if it holds, only their per-item Spotify links change wording.
 
-Per-item Spotify links inside a set become `LISTEN ON SPOTIFY ↗`. That includes the loved-track link, which reads "Listen ↗" today, and the home page's "Spotify ↗" links.
+Per-item Spotify links inside a set become `Listen on Spotify ↗`. That includes the loved-track link, which reads "Listen ↗" today, and the home page's "Spotify ↗" links.
 
 Loved tracks and recommended artists start with Last.fm art or none and swap in Spotify art from the browser. When the set line appears there is the builder's call, within the anti-goal above.
 
@@ -124,7 +124,7 @@ No set shows more than 20 Spotify items. Check and cap if one does.
 
 ### Discord bot (`apps/discord-bot`)
 
-- `formatStreamingLinks` and the fallback link in the commands write `[LISTEN ON SPOTIFY](url)` in place of `[Spotify](url)`.
+- `formatStreamingLinks` and the fallback link in the commands write `[Listen on Spotify](url)` in place of `[Spotify](url)`.
 - When an embed shows Spotify art or Spotify-supplied names, its footer credits Spotify **in text only**, ahead of the existing hint, for example `Album art and details from Spotify · Type /listento to find an album`.
 - No Spotify icon in Discord. *Designer's call:* one image has to serve both Discord themes, and neither background is pure black or white, so the green logo breaks Spotify's colour rule while the black or white one disappears in one theme. Discord also draws footer icons at about 20px, under the 21px minimum, and the zone's bot rules could block Discord's image proxy.
 - The builder checks each of the six commands (`listento`, `listenurl`, `listenlast`, `whois`, `whatis`, `ask`) and applies this only where Spotify content is shown.

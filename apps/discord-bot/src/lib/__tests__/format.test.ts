@@ -56,7 +56,7 @@ describe('genreUrl', () => {
 
 describe('spotifyListenLink', () => {
   it('uses the wording Spotify requires', () => {
-    expect(spotifyListenLink('https://open.spotify.com/album/1')).toBe('[LISTEN ON SPOTIFY](https://open.spotify.com/album/1)');
+    expect(spotifyListenLink('https://open.spotify.com/album/1')).toBe('[Listen on Spotify](https://open.spotify.com/album/1)');
   });
 });
 
@@ -69,7 +69,7 @@ describe('formatStreamingLinks', () => {
       deezerUrl: 'https://deezer.com/x',
     });
     expect(out).toBe(
-      '[SongLink](https://song.link/x) • [LISTEN ON SPOTIFY](https://spotify.com/x) • [Apple Music](https://music.apple.com/x) • [Deezer](https://deezer.com/x)'
+      '[SongLink](https://song.link/x) • [Listen on Spotify](https://spotify.com/x) • [Apple Music](https://music.apple.com/x) • [Deezer](https://deezer.com/x)'
     );
   });
 
@@ -78,7 +78,7 @@ describe('formatStreamingLinks', () => {
       pageUrl: 'https://album.link/x',
       spotifyUrl: 'https://open.spotify.com/album/1',
       appleUrl: 'https://music.apple.com/x',
-    })).toBe('[SongLink](https://album.link/x) • [LISTEN ON SPOTIFY](https://open.spotify.com/album/1) • [Apple Music](https://music.apple.com/x)');
+    })).toBe('[SongLink](https://album.link/x) • [Listen on Spotify](https://open.spotify.com/album/1) • [Apple Music](https://music.apple.com/x)');
   });
 
   it('omits missing links', () => {
@@ -86,7 +86,7 @@ describe('formatStreamingLinks', () => {
       spotifyUrl: 'https://spotify.com/x',
       appleUrl: 'https://music.apple.com/x',
     });
-    expect(out).toBe('[LISTEN ON SPOTIFY](https://spotify.com/x) • [Apple Music](https://music.apple.com/x)');
+    expect(out).toBe('[Listen on Spotify](https://spotify.com/x) • [Apple Music](https://music.apple.com/x)');
   });
 
   it('returns an empty string when all links are missing', () => {

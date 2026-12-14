@@ -66,7 +66,7 @@ describe('likes page Spotify attribution', () => {
     });
     expect(page.html('loved-image-0')).toContain('class="spotify-art"');
     expect(page.html('loved-links-0')).toContain(
-      '<a href="https://open.spotify.com/track/1" target="_blank" rel="noopener noreferrer">LISTEN ON SPOTIFY ↗</a>',
+      '<a href="https://open.spotify.com/track/1" target="_blank" rel="noopener noreferrer">Listen on Spotify ↗</a>',
     );
     expect(page.html('loved-links-0')).not.toContain('Listen ↗');
     expect(page.prop('loved-spotify-set-line', 'hidden')).toBe(false);
@@ -78,7 +78,7 @@ describe('likes page Spotify attribution', () => {
       '/api/internal/search': { data: [{ image: null, url: 'https://open.spotify.com/track/1' }] },
     });
     expect(page.html('loved-links-0')).toContain(
-      '<a href="https://open.spotify.com/track/1" target="_blank" rel="noopener noreferrer">LISTEN ON SPOTIFY ↗</a>',
+      '<a href="https://open.spotify.com/track/1" target="_blank" rel="noopener noreferrer">Listen on Spotify ↗</a>',
     );
     expect(page.html('loved-image-0')).toBe('');
     expect(page.prop('loved-spotify-set-line', 'hidden')).toBeUndefined();
